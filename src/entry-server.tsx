@@ -11,9 +11,10 @@
  *       `fr-ca`, `en-gb`, `en-ca`, `de`, `fr`, `cs`, `la`) and calls
  *       `renderRoute(route.path, localeCode)`.
  *     - SolidJS's `renderToString()` renders `<App />` directly in that target
- *       language, producing 63 pure static HTML files (`7` pages × `9` locales)
- *       inside `dist/_locales/<code>/` so Nginx serves localized HTML in
- *       sub-millisecond time with zero Node.js server running in production!
+ *       language, producing 153 pure static HTML files (`16` canonical routes
+ *       + `404.html` = `17` pages × `9` locales) inside `dist/_locales/<code>/`
+ *       so Nginx serves localized HTML in sub-millisecond time with zero
+ *       Node.js server running in production!
  * ============================================================================
  */
 
@@ -28,12 +29,14 @@ import {
   getCedarRunLocalePack
 } from './data/cedarRunI18nWorld';
 import { getCedarRunAboutPack } from './data/cedarRunAboutI18n';
+import { getCedarRunEncyclopediaPack } from './data/cedarRunEncyclopediaWorld';
 
 export {
   SUPPORTED_CEDAR_RUN_LOCALES,
   CEDAR_RUN_LOCALES,
   getCedarRunLocalePack,
-  getCedarRunAboutPack
+  getCedarRunAboutPack,
+  getCedarRunEncyclopediaPack
 };
 
 /**

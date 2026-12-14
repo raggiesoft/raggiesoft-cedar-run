@@ -168,7 +168,7 @@ export interface CedarRunAboutLocalePack {
 
 const ABOUT_IMAGES = {
   aboutHero: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg`,
-  portraitTrio: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_meadow_tent_portrait_luke_tessa_sadie.jpg`,
+  portraitTrio: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_night_one_campfire_tent.jpg`,
   luke: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e002/oct_2000_golden_tamarack_needles_double_wall_enclosure.jpg`,
   tessa: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_cedar_run_high_summer_percussion_box_songbook.jpg`,
   sadie: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/sep_2000_cedar_run_end_of_summer_golden_crest_harmony.jpg`,

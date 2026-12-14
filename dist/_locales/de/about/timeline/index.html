@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="de-DE" data-site-locale="de" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Cedar-Run-Chronik | Von Tag 1 bis zum ersten Schnee</title>
+    <meta name="description" content="Begleiten Sie Luke, Tessa, Sadie und Pebble vom 20. Juni 2000 durch die Juli-Sturzflut und goldene Lärchen bis zum ersten Novemberschnee." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/about/timeline" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Cedar-Run-Chronik | Von Tag 1 bis zum ersten Schnee" />
+    <meta property="og:description" content="Begleiten Sie Luke, Tessa, Sadie und Pebble vom 20. Juni 2000 durch die Juli-Sturzflut und goldene Lärchen bis zum ersten Novemberschnee." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/about/timeline" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/sep_2000_cedar_run_end_of_summer_golden_crest_harmony.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/sep_2000_cedar_run_end_of_summer_golden_crest_harmony.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cedar-Run-Chronik | Von Tag 1 bis zum ersten Schnee" />
+    <meta name="twitter:description" content="Begleiten Sie Luke, Tessa, Sadie und Pebble vom 20. Juni 2000 durch die Juli-Sturzflut und goldene Lärchen bis zum ersten Novemberschnee." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/sep_2000_cedar_run_end_of_summer_golden_crest_harmony.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Begleiten Sie Luke, Tessa, Sadie und Pebble vom 20. Juni 2000 durch die Juli-Sturzflut und goldene Lärchen bis zum ersten Novemberschnee.","inLanguage":"de-DE","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214b" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index--BJd0sNv.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-3jjfIlot.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Direkt zum Waldführer springen</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-header-bar cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Wildnisführer — Startseite"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Drei-Wege-Emblem von RaggieSoft Story Crossroads" width="29" height="29" class="cr-brand-emblem"><span class="cr-brand-title">Cedar Run</span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Menü öffnen" data-close-label="Menü schließen" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Menü öffnen"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Bereiche von Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Waldlager</a></li><li data-hk="011"><a href="/about" class="cr-nav-link is-section-active">Über Cedar Run</a></li><li data-hk="012"><a href="/shelters" class="cr-nav-link">Bau &amp; Vorräte</a></li><li data-hk="013"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="014"><a href="/sky-and-seasons" class="cr-nav-link">Regen &amp; Sterne</a></li><li data-hk="015"><a href="/songbook" class="cr-nav-link">Liederbuch 1975</a></li><li data-hk="016"><a href="/gallery" class="cr-nav-link">Bildergalerie</a></li></ul></nav><button type="button" class="cr-sky-cycle-btn" aria-label="Himmelsbeleuchtung im Wald: Auto" title="Himmelsbeleuchtung im Wald: Auto"><!--$--><svg data-hk="020" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4v16"></path></svg><!--/--><!--$--><!--/--><!--$--><!--/--><span>Auto</span></button><div class="cr-mobile-drawer-extras"><!--$--><h2 data-hk="050" class="cr-sidebar-heading">Auf dieser Seite</h2><ul data-hk="051" class="cr-mobile-drawer-grid"><li data-hk="0520"><a href="#day-01-wire" class="cr-sidebar-anchor">Dienstag, 20. Juni 2000</a></li><li data-hk="0521"><a href="#day-03-footholds" class="cr-sidebar-anchor">22. Juni – 3. Juli 2000</a></li><li data-hk="0522"><a href="#day-17-deluge" class="cr-sidebar-anchor">6. – 8. Juli 2000</a></li><li data-hk="0523"><a href="#day-35-pebble" class="cr-sidebar-anchor">Montag, 24. Juli 2000</a></li><li data-hk="0524"><a href="#day-56-august" class="cr-sidebar-anchor">Montag, 14. August 2000</a></li><li data-hk="0525"><a href="#day-75-crest" class="cr-sidebar-anchor">Sonntag, 3. September 2000</a></li><li data-hk="0526"><a href="#day-91-frost" class="cr-sidebar-anchor">19. September – 8. Oktober 2000</a></li><li data-hk="0527"><a href="#day-145-snow" class="cr-sidebar-anchor">18. Oktober – 12. November 2000</a></li></ul><!--/--><h2 class="cr-sidebar-heading">Über die Geschichte</h2><ul class="cr-mobile-drawer-grid"><li data-hk="060"><a href="/" class="cr-sidebar-link">Waldlager (Startseite)</a></li><li data-hk="061"><a href="/about" class="cr-sidebar-link">Über Cedar Run</a></li><li data-hk="062"><a href="/about/characters" class="cr-sidebar-link">Charaktere &amp; Pebble</a></li><li data-hk="063"><a href="/about/locations" class="cr-sidebar-link">Schauplätze im Tal</a></li><li data-hk="064"><a href="/about/timeline" class="cr-sidebar-link" aria-current="page">Chronik (Tage 1–145)</a></li><li data-hk="065"><a href="/about/field-guide" class="cr-sidebar-link">Bäume, Wildvorrat &amp; Pebble</a></li><li data-hk="066"><a href="/about/crafts" class="cr-sidebar-link">Werkstatt des Waldhandwerks</a></li><li data-hk="067"><a href="/about/gear" class="cr-sidebar-link">Drei Rucksäcke &amp; die 412 $</a></li></ul><h2 class="cr-sidebar-heading">Interaktive Naturführer</h2><ul class="cr-mobile-drawer-grid"><li data-hk="070"><a href="/triplets" class="cr-sidebar-link">Rucksäcke &amp; Ausrüstung</a></li><li data-hk="071"><a href="/shelters" class="cr-sidebar-link">Hüttenbau in 4 Stufen</a></li><li data-hk="072"><a href="/crossroads" class="cr-sidebar-link">3 Crossroads (27 Wege)</a></li><li data-hk="073"><a href="/crossroads/builder" class="cr-sidebar-link">27-Wege-Hüttenplaner</a></li><li data-hk="074"><a href="/sky-and-seasons" class="cr-sidebar-link">Regen, Schnee &amp; Milchstraße</a></li><li data-hk="075"><a href="/songbook" class="cr-sidebar-link">Akustisches Liederbuch 1975</a></li><li data-hk="076"><a href="/songbook/instruments" class="cr-sidebar-link">Instrumente &amp; Schneeakustik</a></li><li data-hk="077"><a href="/gallery" class="cr-sidebar-link">16:9-Galerie (25 Tafeln)</a></li></ul></div></div></div></header><div class="cr-shell-layout"><!--$--><aside data-hk="080" class="cr-left-sidebar" aria-label="Navigation des Cedar-Run-Weltenführers"><!--$--><div data-hk="0810" class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Auf dieser Seite</h2><ul class="cr-sidebar-list"><li data-hk="08110"><a href="#day-01-wire" class="cr-sidebar-anchor">Dienstag, 20. Juni 2000</a></li><li data-hk="08111"><a href="#day-03-footholds" class="cr-sidebar-anchor">22. Juni – 3. Juli 2000</a></li><li data-hk="08112"><a href="#day-17-deluge" class="cr-sidebar-anchor">6. – 8. Juli 2000</a></li><li data-hk="08113"><a href="#day-35-pebble" class="cr-sidebar-anchor">Montag, 24. Juli 2000</a></li><li data-hk="08114"><a href="#day-56-august" class="cr-sidebar-anchor">Montag, 14. August 2000</a></li><li data-hk="08115"><a href="#day-75-crest" class="cr-sidebar-anchor">Sonntag, 3. September 2000</a></li><li data-hk="08116"><a href="#day-91-frost" class="cr-sidebar-anchor">19. September – 8. Oktober 2000</a></li><li data-hk="08117"><a href="#day-145-snow" class="cr-sidebar-anchor">18. Oktober – 12. November 2000</a></li></ul></div><!--/--><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Über die Geschichte</h2><ul class="cr-sidebar-list"><li data-hk="0820"><a href="/" class="cr-sidebar-link">Waldlager (Startseite)</a></li><li data-hk="0821"><a href="/about" class="cr-sidebar-link">Über Cedar Run</a></li><li data-hk="0822"><a href="/about/characters" class="cr-sidebar-link">Charaktere &amp; Pebble</a></li><li data-hk="0823"><a href="/about/locations" class="cr-sidebar-link">Schauplätze im Tal</a></li><li data-hk="0824"><a href="/about/timeline" class="cr-sidebar-link" aria-current="page">Chronik (Tage 1–145)</a></li><li data-hk="0825"><a href="/about/field-guide" class="cr-sidebar-link">Bäume, Wildvorrat &amp; Pebble</a></li><li data-hk="0826"><a href="/about/crafts" class="cr-sidebar-link">Werkstatt des Waldhandwerks</a></li><li data-hk="0827"><a href="/about/gear" class="cr-sidebar-link">Drei Rucksäcke &amp; die 412 $</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Interaktive Naturführer</h2><ul class="cr-sidebar-list"><li data-hk="0830"><a href="/triplets" class="cr-sidebar-link">Rucksäcke &amp; Ausrüstung</a></li><li data-hk="0831"><a href="/shelters" class="cr-sidebar-link">Hüttenbau in 4 Stufen</a></li><li data-hk="0832"><a href="/crossroads" class="cr-sidebar-link">3 Crossroads (27 Wege)</a></li><li data-hk="0833"><a href="/crossroads/builder" class="cr-sidebar-link">27-Wege-Hüttenplaner</a></li><li data-hk="0834"><a href="/sky-and-seasons" class="cr-sidebar-link">Regen, Schnee &amp; Milchstraße</a></li><li data-hk="0835"><a href="/songbook" class="cr-sidebar-link">Akustisches Liederbuch 1975</a></li><li data-hk="0836"><a href="/songbook/instruments" class="cr-sidebar-link">Instrumente &amp; Schneeakustik</a></li><li data-hk="0837"><a href="/gallery" class="cr-sidebar-link">16:9-Galerie (25 Tafeln)</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Im Book Reader lesen</h2><div style="display:flex;flex-direction:column;gap:0.55rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary" style="width:100%;font-size:0.84rem;padding:0.52rem 0.8rem">Episode 1 lesen (Juni 2000)</a><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn" style="width:100%;font-size:0.84rem;padding:0.52rem 0.8rem">Episode 2 lesen (Herbst &amp; Schnee)</a></div></div></aside><!--/--><div class="cr-shell-main"><main id="main-content" tabindex="-1"><!--!$--><!--!$--><!--!$--><section data-hk="0940" class="cr-section"><div class="cr-main-inner"><span class="cr-kicker">Über Cedar Run • Chronologisches Tagebuch (Juni – November 2000)</span><h1>Hundertfünfundvierzig Tage jenseits des Grenzzauns</h1><p class="cr-lead">Verfolgen Sie jeden Wendepunkt vom Nachmittag ihres achtzehnten Geburtstags bis zum lautlosen Novembermorgen unter zwanzig Zentimetern Pulverschnee.</p><div class="cr-filter-bar" role="group" aria-label="Chronik nach Jahreszeit filtern"><button type="button" class="cr-filter-chip" aria-pressed="true">Alle Meilensteine (8)</button><button type="button" class="cr-filter-chip" aria-pressed="false">Episode 1: Sommer (Tage 1–75)</button><button type="button" class="cr-filter-chip" aria-pressed="false">Episode 2: Herbst &amp; Schnee (Tage 91–145)</button></div><div class="cr-dossier-stack"><article data-hk="09410" id="day-01-wire" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tag 1 • Episode 1, Kapitel 1</span><h2>Achtzehnter Geburtstag &amp; fünf Meilen hinter dem Zaun</h2><p><strong>Dienstag, 20. Juni 2000</strong></p><p>Vor die Tür gesetzt, weil sie zusammenbleiben wollen, wandern Luke, Tessa und Sadie fünf Meilen in den Colville National Forest, meiden die tiefe Sandbucht und zelten 35 Fuß höher auf Granitfels.</p><!--$--><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_night_one_campfire_tent.jpg" alt="Luke, Tessa und Sadie am Lagerfeuer der ersten Nacht neben ihrem Kuppelzelt." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Dienstag, 20. Juni 2000</figcaption></figure></div></article><article data-hk="09412" id="day-03-footholds" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tage 3–14 • Split 1 (3 Standorte)</span><h2>Drei sichere Standorte &amp; die letzten Haferflocken</h2><p><strong>22. Juni – 3. Juli 2000</strong></p><p>Anhand von Sadies Karte schließen sie die Flutrinne endgültig aus und errichten ihr erstes festes Zuhause auf der Zedernterrasse, unter dem Granitüberhang oder im Quellhaus von 1930.</p><!--$--><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c002/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_scouting_three_footholds.jpg" alt="Die Drillinge beim Kartenstudium auf einem hohen Granitfelsen." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">22. Juni – 3. Juli 2000</figcaption></figure></div></article><article data-hk="09414" id="day-17-deluge" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tage 17–19 • Rejoin Hub #1</span><h2>Vierzig Stunden Sturzflut &amp; die begrabene Sandbucht</h2><p><strong>6. – 8. Juli 2000</strong></p><p>Warm unter ihrem dichten Dach schreiben sie „Rain on Split Cedar“—und sehen am 8. Juli zwölf Fuß Geröllflut genau jene tiefe Sandbucht begraben, die sie im Juni gemieden hatten.</p><!--$--><p data-hk="094150"><strong>Pebbles Moment:</strong> <!--$-->Ein junges wildes Buschschwanzratten-Weibchen klettert unters trockene Gebälk und erklärt Dach und Gitarrenklang zu ihrem Besitz.<!--/--></p><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c005/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_cedar_run_raging_flood_burying_sandbar.jpg" alt="Die Drillinge blicken vom hohen Felsrand auf die tosende braune Flut in der Schlucht." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">6. – 8. Juli 2000</figcaption></figure></div></article><article data-hk="09416" id="day-35-pebble" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tag 35 • Episode 1, Kapitel 6</span><h2>Die Zedern-Rhythmuskiste, das Felsenbecken &amp; Pebbles Name</h2><p><strong>Montag, 24. Juli 2000</strong></p><p>Luke schnitzt Tessas Rhythmuskiste, alle drei schwimmen im freigespülten Sechs-Fuß-Granitbecken und verbrauchen ihre letzte Prise Salz bei unberührten 412 Dollar.</p><!--$--><p data-hk="094170"><strong>Pebbles Moment:</strong> <!--$-->Tauscht eine Tannenzapfenschuppe und Wildminze gegen Tessas weißen Quarzkiesel und trommelt mit der Hinterpfote im Takt zurück.<!--/--></p><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c006/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_pebble_woodrat_quartz_trade_rafter_beam.jpg" alt="Pebble hält auf einem Zedernbalken einen weißen Quarzkiesel in den Pfoten." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Montag, 24. Juli 2000</figcaption></figure></div></article><article data-hk="09418" id="day-56-august" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tag 56 • Split 2 (3 August-Handwerke)</span><h2>Hochsommer-Fülle: Räucherhütte, Töpferofen oder Minzseife</h2><p><strong>Montag, 14. August 2000</strong></p><p>Sechs Hände bauen entweder ein Erlen-Kalträucherzelt, zwölf gebrannte Tonkrüge oder Asche-Minz-Seife samt vier Raummetern Lärchenholz.</p><!--$--><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c006/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft2_creek_clay_pottery_kiln_slate_cache.jpg" alt="Luke hebt mit Holzzangen einen gebrannten Tonkrug aus der Glut." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Montag, 14. August 2000</figcaption></figure></div></article><article data-hk="0941a10" id="day-75-crest" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tag 75 • Finale von Episode 1</span><h2>Neununddreißig Grad im Morgengrauen &amp; erstes Gold am Kamm</h2><p><strong>Sonntag, 3. September 2000</strong></p><p>Alle neun Sommerwege treffen sich wieder, als hoch am 5.000-Fuß-Kamm das erste zarte Lärchengelb aufleuchtet und „Gold on the Tamarack“ entsteht.</p><!--$--><p data-hk="0941a110"><strong>Pebbles Moment:</strong> <!--$-->Tauscht ein glitzerndes Glimmerblättchen auf ihrem Stein gegen ein Stück Trockenbeere.<!--/--></p><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c008/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/sep_2000_cedar_run_end_of_summer_golden_crest_harmony.jpg" alt="Tessa, Luke und Sadie singen dreistimmig am morgendlichen Feuer." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Sonntag, 3. September 2000</figcaption></figure></div></article><article data-hk="0941a12" id="day-91-frost" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tage 91–110 • Episode 2, Kapitel 1–2</span><h2>Pebbles Haselnüsse &amp; sechs Zoll goldene Lärchendämmung</h2><p><strong>19. September – 8. Oktober 2000</strong></p><p>Nach dem ersten Frost führen Pebbles Haselnüsse zum sonnigen Südhang; am 8. Oktober dämmen sie eine doppelte Vorderwand mit trockenen goldenen Lärchennadeln.</p><!--$--><p data-hk="0941a130"><strong>Pebbles Moment:</strong> <!--$-->Sitzt im Morgengrauen auf Lukes Flanellärmel und zieht mit ihrem Quarzstein an den warmen Innenkamin.<!--/--></p><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/oct_2000_golden_tamarack_needles_double_wall_enclosure.jpg" alt="Luke und Tessa stopfen goldene Lärchennadeln in die doppelte Zedernwand." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">19. September – 8. Oktober 2000</figcaption></figure></div></article><article data-hk="0941a14" id="day-145-snow" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Tage 120–145 • Split 3 &amp; Erster Schnee</span><h2>Oktober-Winterbau &amp; zwanzig Zentimeter lautloser Schnee</h2><p><strong>18. Oktober – 12. November 2000</strong></p><p>Alle siebenundzwanzig Kombinationen münden am 12. November auf der trockenen Veranda in echofreien Dreiklang über tief verschneiten Zedern.</p><!--$--><p data-hk="0941a150"><strong>Pebbles Moment:</strong> <!--$-->Hinterlässt winzige Pfotenspuren auf dem Geländer und schlüpft warm unter Lukes Flanellkragen.<!--/--></p><!--/--><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e002/c005/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg" alt="Die Drillinge singen auf der verschneiten Veranda mit Pebble in Lukes Kragen." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">18. Oktober – 12. November 2000</figcaption></figure></div></article></div></div></section><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--></main><footer class="cr-footer"><div class="cr-main-inner"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Eine Welt von RaggieSoft Story Crossroads</h2><p>Geschrieben, produziert und veröffentlicht von Michael P. Ragsdale über RaggieSoft Story Crossroads, Ocean View Archives und Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Im Book Reader lesen</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 In The Listening Room hören</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Universelles Lore-Archiv</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Offene Lizenzen:</strong> <!--$-->Der Quellcode steht unter der <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Kapitel, Figuren, Illustrationen und Liedtexte stehen unter <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (kommerzielle Anfragen über <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>RaggieSoft-Richtlinien:</strong> <a href="https://raggiesoft.com/about/privacy">Datenschutz</a> &bull; <a href="https://raggiesoft.com/about/terms">Nutzungsbedingungen</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">KI &amp; Kreativprozess | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Hinweis auf fiktive Personen und Einrichtungen"><strong>Hinweis zu fiktiven Personen &amp; Einrichtungen:</strong> <!--$-->Cedar Run ist ein Werk der Fiktion. Alle dargestellten Figuren (einschließlich Luke, Tessa und Sadie Bridger, Owen Sawyer sowie Richard und Evelyn Bridger), Bands, Universitäten (CPI, VDU), Unternehmen (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), Verkehrsbetriebe und Ereignisse sind frei erfunden. Reale geografische Bezeichnungen wie Colville National Forest und Kettle River Range dienen ausschließlich als Schauplatz für fiktive Orte wie Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives und RaggieSoft Story Crossroads sind nicht eingetragene persönliche Markennamen von Michael P. Ragsdale.<!--/--></div></div></footer></div></div></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214b" defer></script>
+  </body>
+</html>

@@ -268,6 +268,13 @@
     margin-inline: auto;
   }
 
+  /* Full-width slim header bar (matches raggiesoftstudio.com: flush left-to-right,
+     single 3.25rem / 52px row on desktop so it never balloons vertically!) */
+  .cr-header-bar {
+    width: 100%;
+    padding-inline: clamp(0.85rem, 1.6vw, 1.35rem);
+  }
+
   .cr-site-header {
     position: sticky;
     top: 0;
@@ -278,24 +285,27 @@
 
   .cr-header-inner {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.25rem;
-    padding-block: 0.8rem;
+    gap: 0.5rem 0.85rem;
+    min-height: 3.25rem;
+    padding-block: 0.3rem;
   }
 
   .cr-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.5rem;
     text-decoration: none;
     color: var(--cr-text);
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .cr-brand-emblem {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.8rem;
+    height: 1.8rem;
     border-radius: 50%;
     flex-shrink: 0;
   }
@@ -303,24 +313,21 @@
   .cr-brand-title {
     display: block;
     font-family: var(--cr-font-serif);
-    font-size: 1.25rem;
+    font-size: 1.08rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     line-height: 1.1;
   }
 
   .cr-brand-sub {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--cr-muted);
+    display: none;
   }
 
   .cr-nav-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.2rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -328,13 +335,33 @@
 
   .cr-nav-link {
     display: inline-block;
-    padding: 0.45rem 0.75rem;
-    border-radius: var(--cr-radius-md);
+    padding: 0.3rem 0.58rem;
+    border-radius: 0.5rem;
     text-decoration: none;
     color: var(--cr-text);
-    font-size: 0.92rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    white-space: nowrap;
     border: 1px solid transparent;
+  }
+
+  @media (min-width: 768px) and (max-width: 1080px) {
+    .cr-header-bar {
+      padding-inline: 0.65rem;
+    }
+
+    .cr-header-inner {
+      gap: 0.35rem 0.45rem;
+    }
+
+    .cr-nav-list {
+      gap: 0.1rem;
+    }
+
+    .cr-nav-link {
+      padding: 0.25rem 0.42rem;
+      font-size: 0.77rem;
+    }
   }
 
   .cr-nav-link:hover {
@@ -342,7 +369,8 @@
   }
 
   /* Shape + border + background indicator (never color alone — WCAG 1.4.1) */
-  .cr-nav-link[aria-current='page'] {
+  .cr-nav-link[aria-current='page'],
+  .cr-nav-link.is-section-active {
     background-color: var(--cr-badge-bg);
     border-color: var(--cr-primary);
     text-decoration: underline;
@@ -351,28 +379,39 @@
 
   .cr-nav-cluster {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.6rem;
+  }
+
+  /* Mobile drawer sidebar blocks stay hidden inside the desktop top bar */
+  .cr-mobile-drawer-extras {
+    display: none;
   }
 
   @media (max-width: 767.98px) {
     .cr-header-inner {
-      padding-block: 0.42rem;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-height: 3.15rem;
+      padding-block: 0.32rem;
+      gap: 0.45rem;
     }
 
     .cr-brand-emblem {
-      width: 2rem;
-      height: 2rem;
+      width: 1.7rem;
+      height: 1.7rem;
     }
 
     .cr-brand-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
 
-    .cr-brand-sub {
-      display: none;
+    .cr-nav-cluster {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      padding-block: 0.65rem 0.9rem;
+      border-block-start: 1px solid var(--cr-border);
     }
 
     .cr-nav-list {
@@ -383,10 +422,29 @@
 
     .cr-nav-link {
       width: 100%;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.9rem;
     }
 
-    .cr-sky-switcher {
+    .cr-sky-cycle-btn {
       align-self: flex-start;
+    }
+
+    .cr-mobile-drawer-extras {
+      display: block;
+      width: 100%;
+      margin-block-start: 0.65rem;
+      padding-block-start: 0.65rem;
+      border-block-start: 1px solid color-mix(in oklab, var(--cr-border) 50%, transparent);
+    }
+
+    .cr-mobile-drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: 0.35rem;
+      list-style: none;
+      margin: 0.35rem 0 0.8rem;
+      padding: 0;
     }
   }
 
@@ -407,50 +465,88 @@
     border-block-end: 1px solid color-mix(in oklab, var(--cr-border) 45%, transparent);
   }
 
-  /* Two-Column Interior Worldbuilding Layout with Sticky Navigation Sidebar */
-  .cr-interior-shell {
-    display: grid;
-    grid-template-columns: minmax(15.5rem, 18rem) minmax(0, 1fr);
-    gap: 2.25rem;
-    align-items: start;
+  /* ==========================================================================
+   * FLUSH-LEFT DESKTOP SIDEBAR SHELL (`>= 768px`, matching raggiesoftstudio.com)
+   *   - Below `768px`, `.cr-left-sidebar` hides (`display: none`) and its links
+   *     appear inside the top hamburger drawer (`#header-navigation-panel`).
+   *   - At `>= 768px`, `.cr-shell-layout` becomes a horizontal flex container
+   *     with `.cr-left-sidebar` pinned 100% FLUSH against the left viewport edge
+   *     (`left: 0`, `width: 15.75rem` / `17.5rem`, sticky beneath the `3.25rem`
+   *     header, with independent vertical scrolling) while `.cr-shell-main`
+   *     fills `flex: 1`.
+   * ========================================================================== */
+  .cr-shell-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
   }
 
-  @media (max-width: 58rem) {
-    .cr-interior-shell {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+  .cr-left-sidebar {
+    display: none;
+  }
+
+  .cr-shell-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cr-main-inner {
+    width: min(100% - 2.5rem, 72rem);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 768px) {
+    .cr-shell-layout {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .cr-left-sidebar {
+      display: block;
+      width: 15.75rem;
+      min-width: 15.75rem;
+      max-width: 15.75rem;
+      flex-shrink: 0;
+      position: sticky;
+      top: 3.25rem;
+      align-self: flex-start;
+      height: calc(100vh - 3.25rem);
+      overflow-y: auto;
+      background-color: var(--cr-surface);
+      border-inline-end: 1px solid var(--cr-border);
+      padding: 1.15rem 0.85rem 2.25rem;
     }
   }
 
-  .cr-sidebar {
-    position: sticky;
-    top: 5.25rem;
-    background-color: var(--cr-surface);
-    border: 1px solid var(--cr-border);
-    border-radius: var(--cr-radius-lg);
-    padding: 1.25rem;
-  }
-
-  @media (max-width: 58rem) {
-    .cr-sidebar {
-      position: static;
+  @media (min-width: 1120px) {
+    .cr-left-sidebar {
+      width: 17.5rem;
+      min-width: 17.5rem;
+      max-width: 17.5rem;
+      padding: 1.25rem 1rem 2.25rem;
     }
   }
 
   .cr-sidebar-group + .cr-sidebar-group {
-    margin-block-start: 1.15rem;
-    padding-block-start: 1.05rem;
+    margin-block-start: 1.25rem;
+    padding-block-start: 1.1rem;
     border-block-start: 1px solid color-mix(in oklab, var(--cr-border) 45%, transparent);
   }
 
   .cr-sidebar-heading {
     font-family: var(--cr-font-sans);
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--cr-muted);
-    margin-block: 0 0.55rem;
+    padding-inline: 0.6rem;
+    margin-block: 0 0.45rem;
   }
 
   .cr-sidebar-list {
@@ -459,20 +555,23 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.28rem;
+    gap: 0.2rem;
   }
 
   .cr-sidebar-link {
-    display: block;
-    padding: 0.45rem 0.7rem;
-    border-radius: var(--cr-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: 0.55rem;
     border: 1px solid transparent;
     border-inline-start-width: 3px;
     text-decoration: none;
     color: var(--cr-text);
-    font-size: 0.91rem;
+    font-size: 0.86rem;
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.32;
   }
 
   .cr-sidebar-link:hover {
@@ -490,11 +589,11 @@
 
   .cr-sidebar-anchor {
     display: block;
-    padding: 0.32rem 0.7rem;
-    border-radius: var(--cr-radius-md);
+    padding: 0.32rem 0.65rem;
+    border-radius: 0.45rem;
     text-decoration: none;
     color: var(--cr-muted);
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     font-weight: 600;
     border-inline-start: 2px solid color-mix(in oklab, var(--cr-border) 55%, transparent);
   }
@@ -505,14 +604,10 @@
     border-inline-start-color: var(--cr-primary);
   }
 
-  .cr-interior-main {
-    min-width: 0;
-  }
-
   .cr-dossier-stack {
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.85rem;
     margin-block-start: 1.75rem;
   }
 
@@ -521,40 +616,23 @@
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-lg);
     overflow: hidden;
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 5.5rem;
   }
 
+  /* Two-column wide card where the right-hand 16:9 figure centers cleanly (`align-items: center`)
+     and NEVER stretches vertically into a 2:3 crop! */
   .cr-dossier-grid {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 0;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 1.5rem;
+    padding: clamp(1.15rem, 2.2vw, 1.65rem);
+    align-items: center;
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 54rem) {
     .cr-dossier-grid {
       grid-template-columns: 1fr;
     }
-  }
-
-  .cr-dossier-media {
-    background-color: var(--cr-elevated);
-    border-inline-start: 1px solid var(--cr-border);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  @media (max-width: 48rem) {
-    .cr-dossier-media {
-      border-inline-start: none;
-      border-block-start: 1px solid var(--cr-border);
-    }
-  }
-
-  .cr-dossier-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 }
 
@@ -562,33 +640,29 @@
  * LAYER 4: COMPONENTS (HERO, ACCESSIBLE TABS, CARDS, RAIN/STARLIGHT STAGE)
  * ========================================================================== */
 @layer components {
-  /* Sky Mode Switcher (Auto / Day / Starlit Night) */
-  .cr-sky-switcher {
+  /* Compact Single-Button Cycle Sky Mode Toggle (matches raggiesoftstudio.com's slim 1-button switcher!) */
+  .cr-sky-cycle-btn {
+    appearance: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    border-radius: 999px;
+    gap: 0.35rem;
+    height: 2rem;
+    padding: 0.2rem 0.68rem;
+    border-radius: 0.5rem;
     border: 1px solid var(--cr-border);
     background-color: var(--cr-elevated);
-  }
-
-  .cr-sky-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    background: transparent;
     color: var(--cr-text);
-    font-size: 0.8rem;
+    font-family: var(--cr-font-sans);
+    font-size: 0.78rem;
     font-weight: 700;
-    padding: 0.3rem 0.65rem;
-    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
   }
 
-  .cr-sky-btn[aria-pressed='true'] {
-    background-color: var(--cr-primary);
-    color: var(--cr-primary-on);
+  .cr-sky-cycle-btn:hover {
     border-color: var(--cr-primary);
+    background-color: var(--cr-badge-bg);
   }
 
   /* Hero Showcase Card */
@@ -678,11 +752,111 @@
     background-color: var(--cr-primary);
   }
 
+  /* Strict True 16:9 Widescreen Media Frame — NEVER crops 16:9 plates into 2:3! */
   .cr-media-frame {
     border-radius: var(--cr-radius-md);
     overflow: hidden;
     border: 1px solid var(--cr-border);
     background-color: var(--cr-elevated);
+  }
+
+  .cr-media-frame img,
+  .cr-card > img,
+  .cr-card > div > img,
+  .cr-widescreen-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Interactive Filter Chips & 27-Combination Homestead Builder Cards */
+  .cr-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1.25rem 1.75rem;
+  }
+
+  .cr-filter-chip {
+    appearance: none;
+    border: 2px solid var(--cr-border);
+    background-color: var(--cr-surface);
+    color: var(--cr-text);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-family: var(--cr-font-sans);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cr-filter-chip:hover {
+    background-color: var(--cr-elevated);
+  }
+
+  .cr-filter-chip[aria-pressed='true'] {
+    background-color: var(--cr-primary);
+    color: var(--cr-primary-on);
+    border-color: var(--cr-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .cr-builder-step {
+    margin-block-end: 2rem;
+  }
+
+  .cr-builder-option {
+    appearance: none;
+    text-align: start;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--cr-surface);
+    color: var(--cr-text);
+    border: 2px solid var(--cr-border);
+    border-radius: var(--cr-radius-lg);
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--cr-font-sans);
+  }
+
+  .cr-builder-option:hover {
+    background-color: var(--cr-elevated);
+  }
+
+  .cr-builder-option[aria-pressed='true'] {
+    border-color: var(--cr-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--cr-primary) 35%, transparent);
+    background-color: var(--cr-badge-bg);
+  }
+
+  .cr-builder-result {
+    background-color: var(--cr-surface);
+    border: 2px solid var(--cr-primary);
+    border-radius: var(--cr-radius-lg);
+    padding: clamp(1.35rem, 2.5vw, 2.15rem);
+    margin-block-start: 2.25rem;
+  }
+
+  /* Accessible Native `<dialog>` 16:9 Lightbox for `/gallery` */
+  .cr-lightbox {
+    width: min(94vw, 72rem);
+    max-height: 92vh;
+    padding: 0;
+    border: 2px solid var(--cr-border);
+    border-radius: var(--cr-radius-lg);
+    background-color: var(--cr-surface);
+    color: var(--cr-text);
+    overflow-y: auto;
+  }
+
+  .cr-lightbox::backdrop {
+    background-color: rgba(4, 12, 8, 0.84);
+    backdrop-filter: blur(4px);
   }
 
   .cr-caption {

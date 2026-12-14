@@ -17,7 +17,7 @@
  *          `dist/<slug>/index.html`, and `dist/404.html`) for cookie-less bots
  *          and canonical link-preview crawlers.
  *        - Internal `dist/_locales/<code>/` HTML trees for ALL 9 LANGUAGES
- *          (`7 pages × 9 locales = 63 pre-rendered HTML files`), served in
+ *          (`17 pages × 9 locales = 153 pre-rendered HTML files`), served in
  *          `< 0.1ms` at clean slug-free URLs by Nginx's `$cedarrun_locale_dir`
  *          `rs_valdaura_locale` cookie / `?lang=` map!
  *     4. Enforces RaggieSoft's strict SEO & Multilingual Charter gates:
@@ -175,42 +175,32 @@ function buildSeoHeadBlock({
  * Validates that Valdauràn (`x-valdauran`) translated strings use grave accents
  * (`à, è, ì, ò, ù`) exclusively and never leak acute vowels (`á, é, í, ó, ú`).
  */
-function verifyValdauranOrthography(valdauranPack, valdauranAboutPack) {
+function verifyValdauranOrthography(valdauranPack, valdauranAboutPack, valdauranEncPack) {
   const acutePattern = /[áéíóúÁÉÍÓÚ]/;
-  const checkString = (label, value) => {
-    if (typeof value === 'string' && acutePattern.test(value)) {
-      throw new Error(
-        `[Valdauràn Orthography Gate] Found banned acute accent in ${label}: "${value}"`
-      );
+  const checkValue = (label, value) => {
+    if (typeof value === 'string') {
+      if (acutePattern.test(value)) {
+        throw new Error(
+          `[Valdauràn Orthography Gate] Found banned acute accent in ${label}: "${value}"`
+        );
+      }
+      return;
     }
-  };
-
-  const inspectBundle = (prefix, bundle) => {
-    for (const [key, val] of Object.entries(bundle)) {
-      if (key === 'songs') continue; // `songs[].excerptLyrics` stay in original English
-      if (typeof val === 'string') {
-        checkString(`${prefix}.${key}`, val);
-      } else if (Array.isArray(val)) {
-        val.forEach((item, idx) => {
-          if (typeof item === 'string') {
-            checkString(`${prefix}.${key}[${idx}]`, item);
-            return;
-          }
-          for (const [subK, subV] of Object.entries(item)) {
-            if (typeof subV === 'string') checkString(`${prefix}.${key}[${idx}].${subK}`, subV);
-            if (Array.isArray(subV)) {
-              subV.forEach((s, sIdx) =>
-                checkString(`${prefix}.${key}[${idx}].${subK}[${sIdx}]`, s)
-              );
-            }
-          }
-        });
+    if (Array.isArray(value)) {
+      value.forEach((item, idx) => checkValue(`${label}[${idx}]`, item));
+      return;
+    }
+    if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        if (k === 'songs') continue; // `songs[].excerptLyrics` stay in original English
+        checkValue(`${label}.${k}`, v);
       }
     }
   };
 
-  inspectBundle('world', valdauranPack);
-  inspectBundle('about', valdauranAboutPack);
+  checkValue('world', valdauranPack);
+  checkValue('about', valdauranAboutPack);
+  checkValue('encyclopedia', valdauranEncPack);
 }
 
 /**
@@ -250,13 +240,15 @@ async function main() {
     renderRoute,
     SUPPORTED_CEDAR_RUN_LOCALES,
     getCedarRunLocalePack,
-    getCedarRunAboutPack
+    getCedarRunAboutPack,
+    getCedarRunEncyclopediaPack
   } = await import(ssrModuleUrl);
 
-  // Enforce 6-rule grave-accent Valdauràn orthography across BOTH world & about bundles
+  // Enforce 6-rule grave-accent Valdauràn orthography across world, about & encyclopedia bundles
   verifyValdauranOrthography(
     getCedarRunLocalePack('x-valdauran'),
-    getCedarRunAboutPack('x-valdauran')
+    getCedarRunAboutPack('x-valdauran'),
+    getCedarRunEncyclopediaPack('x-valdauran')
   );
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -267,10 +259,17 @@ async function main() {
   for (const localeCode of SUPPORTED_CEDAR_RUN_LOCALES) {
     const pack = getCedarRunLocalePack(localeCode);
     const aboutPack = getCedarRunAboutPack(localeCode);
+    const encPack = getCedarRunEncyclopediaPack(localeCode);
     const allLocaleRoutes = [
       pack.routes[0],
       ...aboutPack.aboutRoutes,
-      ...pack.routes.slice(1)
+      ...encPack.extraRoutes.slice(0, 4),
+      ...pack.routes.slice(1, 4),
+      encPack.extraRoutes[4],
+      pack.routes[4],
+      pack.routes[5],
+      encPack.extraRoutes[5],
+      encPack.extraRoutes[6]
     ];
     const localizedShell = localizeHtmlOpeningTag(baseTemplate, pack);
     const localeOutDir = path.join(distDir, '_locales', localeCode);

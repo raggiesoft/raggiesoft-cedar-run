@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="de-DE" data-site-locale="de" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Werkstatt für sechs Hände | Cedar-Run-Handwerk</title>
+    <meta name="description" content="Wie die Drillinge Asche-Minz-Seife, Tonkrüge, salzfreien Räucherfisch, weiches Zedernvlies und eine Heißstein-Dampfstube herstellen." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/about/crafts" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Werkstatt für sechs Hände | Cedar-Run-Handwerk" />
+    <meta property="og:description" content="Wie die Drillinge Asche-Minz-Seife, Tonkrüge, salzfreien Räucherfisch, weiches Zedernvlies und eine Heißstein-Dampfstube herstellen." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/about/crafts" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/oct_2000_craft2_beaten_cedar_bark_wool_pitch_boots_cattail.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/oct_2000_craft2_beaten_cedar_bark_wool_pitch_boots_cattail.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Werkstatt für sechs Hände | Cedar-Run-Handwerk" />
+    <meta name="twitter:description" content="Wie die Drillinge Asche-Minz-Seife, Tonkrüge, salzfreien Räucherfisch, weiches Zedernvlies und eine Heißstein-Dampfstube herstellen." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/oct_2000_craft2_beaten_cedar_bark_wool_pitch_boots_cattail.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Wie die Drillinge Asche-Minz-Seife, Tonkrüge, salzfreien Räucherfisch, weiches Zedernvlies und eine Heißstein-Dampfstube herstellen.","inLanguage":"de-DE","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214b" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index--BJd0sNv.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-3jjfIlot.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Direkt zum Waldführer springen</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-header-bar cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Wildnisführer — Startseite"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Drei-Wege-Emblem von RaggieSoft Story Crossroads" width="29" height="29" class="cr-brand-emblem"><span class="cr-brand-title">Cedar Run</span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Menü öffnen" data-close-label="Menü schließen" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Menü öffnen"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Bereiche von Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Waldlager</a></li><li data-hk="011"><a href="/about" class="cr-nav-link is-section-active">Über Cedar Run</a></li><li data-hk="012"><a href="/shelters" class="cr-nav-link">Bau &amp; Vorräte</a></li><li data-hk="013"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="014"><a href="/sky-and-seasons" class="cr-nav-link">Regen &amp; Sterne</a></li><li data-hk="015"><a href="/songbook" class="cr-nav-link">Liederbuch 1975</a></li><li data-hk="016"><a href="/gallery" class="cr-nav-link">Bildergalerie</a></li></ul></nav><button type="button" class="cr-sky-cycle-btn" aria-label="Himmelsbeleuchtung im Wald: Auto" title="Himmelsbeleuchtung im Wald: Auto"><!--$--><svg data-hk="020" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4v16"></path></svg><!--/--><!--$--><!--/--><!--$--><!--/--><span>Auto</span></button><div class="cr-mobile-drawer-extras"><!--$--><h2 data-hk="050" class="cr-sidebar-heading">Auf dieser Seite</h2><ul data-hk="051" class="cr-mobile-drawer-grid"><li data-hk="0520"><a href="#salt-free-alder-smoking" class="cr-sidebar-anchor">Steingraben-Kalträucherzelt &amp; Weidendarren</a></li><li data-hk="0521"><a href="#flood-clay-kiln" class="cr-sidebar-anchor">Zwölf gebrannte Gletscherton-Krüge mit Harzdeckeln</a></li><li data-hk="0522"><a href="#wood-ash-mint-soap" class="cr-sidebar-anchor">Milde Erlenasche- &amp; Wildminz-Lagerseife</a></li><li data-hk="0523"><a href="#hot-stone-steam-alcove" class="cr-sidebar-anchor">Die 88 °F warme Heißstein-Zederndampfstube</a></li><li data-hk="0524"><a href="#beaten-cedar-bark-wool" class="cr-sidebar-anchor">Zedernbast-Futter, Hüttenschuhe &amp; Rohrkolben-Matratze</a></li><li data-hk="0525"><a href="#tamarack-double-wall" class="cr-sidebar-anchor">Sechs Zoll goldene Lärchennadel-Doppelwand &amp; Innenkamin</a></li></ul><!--/--><h2 class="cr-sidebar-heading">Über die Geschichte</h2><ul class="cr-mobile-drawer-grid"><li data-hk="060"><a href="/" class="cr-sidebar-link">Waldlager (Startseite)</a></li><li data-hk="061"><a href="/about" class="cr-sidebar-link">Über Cedar Run</a></li><li data-hk="062"><a href="/about/characters" class="cr-sidebar-link">Charaktere &amp; Pebble</a></li><li data-hk="063"><a href="/about/locations" class="cr-sidebar-link">Schauplätze im Tal</a></li><li data-hk="064"><a href="/about/timeline" class="cr-sidebar-link">Chronik (Tage 1–145)</a></li><li data-hk="065"><a href="/about/field-guide" class="cr-sidebar-link">Bäume, Wildvorrat &amp; Pebble</a></li><li data-hk="066"><a href="/about/crafts" class="cr-sidebar-link" aria-current="page">Werkstatt des Waldhandwerks</a></li><li data-hk="067"><a href="/about/gear" class="cr-sidebar-link">Drei Rucksäcke &amp; die 412 $</a></li></ul><h2 class="cr-sidebar-heading">Interaktive Naturführer</h2><ul class="cr-mobile-drawer-grid"><li data-hk="070"><a href="/triplets" class="cr-sidebar-link">Rucksäcke &amp; Ausrüstung</a></li><li data-hk="071"><a href="/shelters" class="cr-sidebar-link">Hüttenbau in 4 Stufen</a></li><li data-hk="072"><a href="/crossroads" class="cr-sidebar-link">3 Crossroads (27 Wege)</a></li><li data-hk="073"><a href="/crossroads/builder" class="cr-sidebar-link">27-Wege-Hüttenplaner</a></li><li data-hk="074"><a href="/sky-and-seasons" class="cr-sidebar-link">Regen, Schnee &amp; Milchstraße</a></li><li data-hk="075"><a href="/songbook" class="cr-sidebar-link">Akustisches Liederbuch 1975</a></li><li data-hk="076"><a href="/songbook/instruments" class="cr-sidebar-link">Instrumente &amp; Schneeakustik</a></li><li data-hk="077"><a href="/gallery" class="cr-sidebar-link">16:9-Galerie (25 Tafeln)</a></li></ul></div></div></div></header><div class="cr-shell-layout"><!--$--><aside data-hk="080" class="cr-left-sidebar" aria-label="Navigation des Cedar-Run-Weltenführers"><!--$--><div data-hk="0810" class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Auf dieser Seite</h2><ul class="cr-sidebar-list"><li data-hk="08110"><a href="#salt-free-alder-smoking" class="cr-sidebar-anchor">Steingraben-Kalträucherzelt &amp; Weidendarren</a></li><li data-hk="08111"><a href="#flood-clay-kiln" class="cr-sidebar-anchor">Zwölf gebrannte Gletscherton-Krüge mit Harzdeckeln</a></li><li data-hk="08112"><a href="#wood-ash-mint-soap" class="cr-sidebar-anchor">Milde Erlenasche- &amp; Wildminz-Lagerseife</a></li><li data-hk="08113"><a href="#hot-stone-steam-alcove" class="cr-sidebar-anchor">Die 88 °F warme Heißstein-Zederndampfstube</a></li><li data-hk="08114"><a href="#beaten-cedar-bark-wool" class="cr-sidebar-anchor">Zedernbast-Futter, Hüttenschuhe &amp; Rohrkolben-Matratze</a></li><li data-hk="08115"><a href="#tamarack-double-wall" class="cr-sidebar-anchor">Sechs Zoll goldene Lärchennadel-Doppelwand &amp; Innenkamin</a></li></ul></div><!--/--><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Über die Geschichte</h2><ul class="cr-sidebar-list"><li data-hk="0820"><a href="/" class="cr-sidebar-link">Waldlager (Startseite)</a></li><li data-hk="0821"><a href="/about" class="cr-sidebar-link">Über Cedar Run</a></li><li data-hk="0822"><a href="/about/characters" class="cr-sidebar-link">Charaktere &amp; Pebble</a></li><li data-hk="0823"><a href="/about/locations" class="cr-sidebar-link">Schauplätze im Tal</a></li><li data-hk="0824"><a href="/about/timeline" class="cr-sidebar-link">Chronik (Tage 1–145)</a></li><li data-hk="0825"><a href="/about/field-guide" class="cr-sidebar-link">Bäume, Wildvorrat &amp; Pebble</a></li><li data-hk="0826"><a href="/about/crafts" class="cr-sidebar-link" aria-current="page">Werkstatt des Waldhandwerks</a></li><li data-hk="0827"><a href="/about/gear" class="cr-sidebar-link">Drei Rucksäcke &amp; die 412 $</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Interaktive Naturführer</h2><ul class="cr-sidebar-list"><li data-hk="0830"><a href="/triplets" class="cr-sidebar-link">Rucksäcke &amp; Ausrüstung</a></li><li data-hk="0831"><a href="/shelters" class="cr-sidebar-link">Hüttenbau in 4 Stufen</a></li><li data-hk="0832"><a href="/crossroads" class="cr-sidebar-link">3 Crossroads (27 Wege)</a></li><li data-hk="0833"><a href="/crossroads/builder" class="cr-sidebar-link">27-Wege-Hüttenplaner</a></li><li data-hk="0834"><a href="/sky-and-seasons" class="cr-sidebar-link">Regen, Schnee &amp; Milchstraße</a></li><li data-hk="0835"><a href="/songbook" class="cr-sidebar-link">Akustisches Liederbuch 1975</a></li><li data-hk="0836"><a href="/songbook/instruments" class="cr-sidebar-link">Instrumente &amp; Schneeakustik</a></li><li data-hk="0837"><a href="/gallery" class="cr-sidebar-link">16:9-Galerie (25 Tafeln)</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Im Book Reader lesen</h2><div style="display:flex;flex-direction:column;gap:0.55rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary" style="width:100%;font-size:0.84rem;padding:0.52rem 0.8rem">Episode 1 lesen (Juni 2000)</a><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn" style="width:100%;font-size:0.84rem;padding:0.52rem 0.8rem">Episode 2 lesen (Herbst &amp; Schnee)</a></div></div></aside><!--/--><div class="cr-shell-main"><main id="main-content" tabindex="-1"><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><section data-hk="0960" class="cr-section"><div class="cr-main-inner"><span class="cr-kicker">Über Cedar Run • Wildnistechnik für sechs Hände</span><h1>Die Handwerkswerkstatt am Cedar Run</h1><p class="cr-lead">Jedes Bauwerk löst ein echtes Problem—das letzte Salzkorn, Herbstnässe oder 38 °F kaltes Bachwasser.</p><div class="cr-dossier-stack"><article data-hk="09610" id="salt-free-alder-smoking" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">August-Handwerk 1 • Episode 1, Kapitel 7</span><h2>Steingraben-Kalträucherzelt &amp; Weidendarren</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Forellen und Beeren ganz ohne gekauftes Salz für den Winter haltbar machen.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Ein zehn Fuß langer Steinkanal leitet kühlen Erlenrauch sechsunddreißig Stunden lang in ein Zedernrinden-Tipi.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/alder-smokehouse-and-weir/e001/c007/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft1_alder_smokehouse_drying_racks.jpg" alt="Luke am Steinkanal des Räucherzelts neben Tessa und Sadie." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Steingraben-Kalträucherzelt &amp; Weidendarren</figcaption></figure></div></article><article data-hk="09611" id="flood-clay-kiln" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">August-Handwerk 2 • Episode 1, Kapitel 7</span><h2>Zwölf gebrannte Gletscherton-Krüge mit Harzdeckeln</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Geröstete Knollen, Wildzwiebeln und Nüsse absolut trocken lagern.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Blaugrauer Uferton wird mit Granitsand gemagert, in einer Steingrube gebrannt und mit Kiefernharz versiegelt.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/creek-clay-kiln-and-root-cellar/e001/c007/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft2_creek_clay_pottery_kiln_slate_cache.jpg" alt="Luke hebt einen gebrannten Tonkrug aus der Feuergrube." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Zwölf gebrannte Gletscherton-Krüge mit Harzdeckeln</figcaption></figure></div></article><article data-hk="09612" id="wood-ash-mint-soap" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">August-Handwerk 3 • Episode 1, Kapitel 7</span><h2>Milde Erlenasche- &amp; Wildminz-Lagerseife</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Die einzige Baumwollkleidung sauber waschen, ohne den Bach zu belasten.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Weiße Erlenasche wird im Zederntrichter mit Regenwasser ausgelaugt und mit Fett, Harz und Bachminze verseift.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/ash-lye-soap-and-cordwood-shed/e001/c007/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft3_mint_soap_herbs_four_cord_woodshed.jpg" alt="Sadie und Tessa am Aschetrichter vor dem Vier-Klafter-Holzschuppen." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Milde Erlenasche- &amp; Wildminz-Lagerseife</figcaption></figure></div></article><article data-hk="09613" id="hot-stone-steam-alcove" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Oktober-Handwerk 1 • Episode 2, Kapitel 3</span><h2>Die 88 °F warme Heißstein-Zederndampfstube</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Warm baden und Kleidung spülen, sobald der Bach auf 38 °F abkühlt.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Zwölf trockene Granitkugeln glühen im Außenfeuer und werden im moosgedichteten Zedernhäuschen mit Minz-Zedernwasser übergossen.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/hot-stone-cedar-bathhouse/e002/c003/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/oct_2000_craft1_hot_stone_cedar_steam_alcove_exterior.jpg" alt="Luke trägt einen heißen Granitstein ins Zedern-Dampfhaus unter Pebbles Blick." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Die 88 °F warme Heißstein-Zederndampfstube</figcaption></figure></div></article><article data-hk="09614" id="beaten-cedar-bark-wool" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Oktober-Handwerk 2 • Episode 2, Kapitel 3</span><h2>Zedernbast-Futter, Hüttenschuhe &amp; Rohrkolben-Matratze</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Dünne Sommerhemden und Stiefel winterwarm machen, ohne die 412 Dollar anzurühren.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Innerer Rotzedernbast wird weich geklopft und mit weißem Rohrkolbenflaum zu Westenfutter, Schuhen und Polstern vernäht.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/cedar-bark-winter-gear-and-loft/e002/c003/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/oct_2000_craft2_beaten_cedar_bark_wool_pitch_boots_cattail.jpg" alt="Tessa klopft Zedernbast, Sadie näht Schuhe und Pebble hält Rohrkolbenflaum." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Zedernbast-Futter, Hüttenschuhe &amp; Rohrkolben-Matratze</figcaption></figure></div></article><article data-hk="09615" id="tamarack-double-wall" class="cr-dossier-card"><div class="cr-dossier-grid"><div><span class="cr-kicker">Gemeinsamer Oktoberbau • Episode 2, Kapitel 2</span><h2>Sechs Zoll goldene Lärchennadel-Doppelwand &amp; Innenkamin</h2><p><strong>Gelöstes Problem:</strong> <!--$-->Drinnen 70 °F halten, während draußen 24 °F Nachtfrost herrschen.<!--/--></p><p><strong>Waldmaterial &amp; Methode:</strong> <!--$-->Trockene goldene Lärchennadeln füllen den Hohlraum zweier Zedernwände hinter einer moosgedichteten Riegeltür.<!--/--></p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e002/c002/p001" class="cr-btn cr-btn-primary">Kapitel im Buch öffnen</a></div></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/oct_2000_golden_tamarack_needles_double_wall_enclosure.jpg" alt="Luke und Tessa füllen goldene Lärchennadeln in die Doppelwand." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Sechs Zoll goldene Lärchennadel-Doppelwand &amp; Innenkamin</figcaption></figure></div></article></div></div></section><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--></main><footer class="cr-footer"><div class="cr-main-inner"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Eine Welt von RaggieSoft Story Crossroads</h2><p>Geschrieben, produziert und veröffentlicht von Michael P. Ragsdale über RaggieSoft Story Crossroads, Ocean View Archives und Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Im Book Reader lesen</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 In The Listening Room hören</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Universelles Lore-Archiv</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Offene Lizenzen:</strong> <!--$-->Der Quellcode steht unter der <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Kapitel, Figuren, Illustrationen und Liedtexte stehen unter <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (kommerzielle Anfragen über <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>RaggieSoft-Richtlinien:</strong> <a href="https://raggiesoft.com/about/privacy">Datenschutz</a> &bull; <a href="https://raggiesoft.com/about/terms">Nutzungsbedingungen</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">KI &amp; Kreativprozess | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Hinweis auf fiktive Personen und Einrichtungen"><strong>Hinweis zu fiktiven Personen &amp; Einrichtungen:</strong> <!--$-->Cedar Run ist ein Werk der Fiktion. Alle dargestellten Figuren (einschließlich Luke, Tessa und Sadie Bridger, Owen Sawyer sowie Richard und Evelyn Bridger), Bands, Universitäten (CPI, VDU), Unternehmen (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), Verkehrsbetriebe und Ereignisse sind frei erfunden. Reale geografische Bezeichnungen wie Colville National Forest und Kettle River Range dienen ausschließlich als Schauplatz für fiktive Orte wie Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives und RaggieSoft Story Crossroads sind nicht eingetragene persönliche Markennamen von Michael P. Ragsdale.<!--/--></div></div></footer></div></div></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214b" defer></script>
+  </body>
+</html>
