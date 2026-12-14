@@ -1,35 +1,57 @@
 /**
  * @license MIT
  * ============================================================================
- * src/entry-client.tsx — Browser Hydration Entrypoint for SolidJS
+ * src/entry-client.tsx — Browser Hydration & Initial 9-Language Sync Entrypoint
  * Property: https://cedarrun.raggiesoft.com (raggiesoft-cedar-run)
  * ============================================================================
- * PLAIN-ENGLISH OVERVIEW (100-LEVEL SOLIDJS GUIDE):
- *   What happens when `cedarrun.raggiesoft.com` loads in a visitor's browser?
- *     1. Nginx sends pre-rendered HTML immediately so the visitor reads the page
- *        in milliseconds—even before JavaScript finishes downloading!
- *     2. Once this tiny script loads, `hydrate(() => <App />, mountEl)` attaches
- *        SolidJS click/keyboard listeners (`Sky Mode`, `Shelter Stage` tabs, and
- *        `Songbook` tabs) directly onto the existing HTML elements without
- *        re-creating or flashing the page.
- *     3. During local `npm run dev` (when `mountEl` is empty), it falls back to
- *        `render(() => <App />, mountEl)` for instant Hot Module Replacement.
+ * PLAIN-ENGLISH OVERVIEW (100-LEVEL SOLIDJS & MULTILINGUAL HYDRATION GUIDE):
+ *   What happens when `cedarrun.raggiesoft.com` boots in a visitor's browser?
+ *     1. Nginx sends pre-rendered HTML straight from `dist/_locales/<code>/`
+ *        when `rs_valdaura_locale` (or `?lang=<code>`) is set, or default
+ *        `en-us` HTML for first-time cookie-less visitors.
+ *     2. Notice a subtle hydration detail: if a visitor had previously saved a
+ *        language only in `localStorage` without a cookie yet, `<html data-site-locale>`
+ *        on the server-sent HTML is `'en-us'`. To keep SolidJS `hydrate()` 100%
+ *        aligned with the exact DOM nodes currently in `#app`, we hydrate using
+ *        the HTML's stamped `data-site-locale` first, and then `App`'s `onMount()`
+ *        immediately upgrades to any newer cookie / `RaggieSoftI18n` locale!
+ *     3. During `vite dev` (when `#app` is empty), we render directly into `#app`
+ *        using `detectInitialBrowserLocale('en-us')`.
  * ============================================================================
  */
 
 import { hydrate, render } from 'solid-js/web';
 import { App } from './App';
+import {
+  detectInitialBrowserLocale,
+  isSupportedLocaleCode,
+  type LocaleCode
+} from './data/cedarRunI18nTypes';
 import './styles/forest.css';
 
 const mountEl = document.getElementById('app');
 
 if (mountEl) {
-  // If `scripts/prerender.mjs` already populated `#app` with static HTML, hydrate in place;
-  // otherwise (`vite dev`), mount fresh into `#app`.
+  // Read the exact locale that was stamped onto `<html data-site-locale="...">`
+  // when `scripts/prerender.mjs` built this specific HTML document:
+  const stampedAttr = (document.documentElement.getAttribute('data-site-locale') || '').toLowerCase();
+  const hydratedLocale: LocaleCode = isSupportedLocaleCode(stampedAttr) ? stampedAttr : 'en-us';
+
   const hasPrerenderedHtml = mountEl.firstElementChild !== null;
   if (hasPrerenderedHtml) {
-    hydrate(() => <App initialPath={window.location.pathname} />, mountEl);
+    hydrate(
+      () => <App initialPath={window.location.pathname} initialLocale={hydratedLocale} />,
+      mountEl
+    );
   } else {
-    render(() => <App initialPath={window.location.pathname} />, mountEl);
+    render(
+      () => (
+        <App
+          initialPath={window.location.pathname}
+          initialLocale={detectInitialBrowserLocale('en-us')}
+        />
+      ),
+      mountEl
+    );
   }
 }

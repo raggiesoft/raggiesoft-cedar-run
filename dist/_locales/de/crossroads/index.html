@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="de-DE" data-site-locale="de" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Neun Sommer-Heimstätten | Cedar Run Crossroads</title>
+    <meta name="description" content="Entdecken Sie beide Drei-Wege-Entscheidungen in Cedar Run: drei hochgelegene Lager vor der Juliflut und drei Handwerksprojekte im August." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/crossroads" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Neun Sommer-Heimstätten | Cedar Run Crossroads" />
+    <meta property="og:description" content="Entdecken Sie beide Drei-Wege-Entscheidungen in Cedar Run: drei hochgelegene Lager vor der Juliflut und drei Handwerksprojekte im August." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/crossroads" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_scouting_three_footholds.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_scouting_three_footholds.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Neun Sommer-Heimstätten | Cedar Run Crossroads" />
+    <meta name="twitter:description" content="Entdecken Sie beide Drei-Wege-Entscheidungen in Cedar Run: drei hochgelegene Lager vor der Juliflut und drei Handwerksprojekte im August." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_scouting_three_footholds.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Entdecken Sie beide Drei-Wege-Entscheidungen in Cedar Run: drei hochgelegene Lager vor der Juliflut und drei Handwerksprojekte im August.","inLanguage":"de-DE","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213g" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index-DecsQ-Bt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUBvW-VL.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Direkt zum Waldführer springen</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-container cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Wildnisführer — Startseite"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Drei-Wege-Emblem von RaggieSoft Story Crossroads" width="40" height="40" class="cr-brand-emblem"><span><span class="cr-brand-title">Cedar Run</span><span class="cr-brand-sub">Colville-Wildnis • Story Crossroads</span></span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Menü öffnen" data-close-label="Menü schließen" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Menü öffnen"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Bereiche von Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Waldlager</a></li><li data-hk="011"><a href="/triplets" class="cr-nav-link">Die Drillinge</a></li><li data-hk="012"><a href="/shelters" class="cr-nav-link">Bau &amp; Vorräte</a></li><li data-hk="013"><a href="/crossroads" class="cr-nav-link" aria-current="page">Story Crossroads</a></li><li data-hk="014"><a href="/sky-and-seasons" class="cr-nav-link">Regen &amp; Sterne</a></li><li data-hk="015"><a href="/songbook" class="cr-nav-link">Liederbuch 1975</a></li></ul></nav><div class="cr-sky-switcher" role="group" aria-label="Himmelsbeleuchtung im Wald"><button type="button" class="cr-sky-btn" aria-pressed="true">Auto</button><button type="button" class="cr-sky-btn" aria-pressed="false">☀️ Tageslicht</button><button type="button" class="cr-sky-btn" aria-pressed="false">🌌 Sternenhimmel</button></div></div></div></header><main id="main-content" tabindex="-1"><!--!$--><!--!$--><section data-hk="0230" class="cr-section"><div class="cr-container"><span class="cr-kicker">RaggieSoft Story Crossroads • Zwei 3-Wege-Rauten = Neun Heimstätten</span><h1>Neun Sommer-Heimstätten in Cedar Run</h1><p class="cr-lead">In interaktiven Story-Crossroads-Romanen verzweigen sich Handlungsstränge und führen später nahtlos wieder zusammen, ohne Ihre früheren Entscheidungen zu vergessen. Aus Lagerwahl im Juni und Handwerk im August entstehen neun Kombinationen:</p><div style="margin-block:1.5rem 2rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c002/p001" class="cr-btn cr-btn-primary">Entscheidung in Kapitel 2 im Book Reader lesen →</a></div><!--$--><div data-hk="0231" class="cr-grid-3"><article data-hk="02320" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route1_completed_cedar_shake_porch_thimbleberries.jpg" alt="On the high thirty-five-foot pine terrace, Luke checks the lashed roof binder pole of their completed split-cedar porch cabin while Tessa tends broiled trout and red thimbleberries by the stone hearth and Sadie holds Grandpa Owen’s guitar." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 1 • Option 1</span><h3>Die Zedernterrasse über der Bachbiegung</h3><p><strong>Gelände:</strong> <!--$-->Fünfunddreißig Fuß hoch auf festem Granitfels über drei Smaragdgumpen<!--/--></p><p><strong>Bauplan:</strong> <!--$-->Hoch über der überflutungsgefährdeten Sandbucht nutzen die Drillinge einen achtzig Fuß langen Windbruch-Zedernstamm als Rückwand und spalten Planken und Dachschindeln.<!--/--></p><p><strong>Wildnahrung &amp; Wasser:</strong> <!--$-->Geflochtene Weidenreusen für Forellen, Walderdbeeren, Zimthimbeeren, Rohrkolbenfladen und junge Brennnesseln.<!--/--></p><p><strong>Bei Regen:</strong> <!--$-->Selbst bei vierzig Stunden Starkregen strömt das Wasser sauber über die Zedernschindeln hoch über der tosenden Schlucht.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/creek-bend-cedar-frame/e001/c003/p001" class="cr-btn cr-btn-primary" style="width:100%">Diesem Pfad im Book Reader folgen →</a></div></article><article data-hk="02321" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route2_granite_overhang_completed_hearth_drying_berries.jpg" alt="Beneath a wide south-facing granite rock overhang overlooking a sunny huckleberry meadow, Luke smooths clay mortar onto the stone wall while Tessa dries purple huckleberries on cedar bark and Sadie plays guitar." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 1 • Option 2</span><h3>Der sonnige Süd-Granitüberhang</h3><p><strong>Gelände:</strong> <!--$-->Eine halbe Meile hangaufwärts über fünf Morgen sonniger Bergwiese<!--/--></p><p><strong>Bauplan:</strong> <!--$-->Eine staubtrockene, zwölf Fuß tiefe Felsnische mit Granitplatten, Kiefernstangen und Lehmmörtel unter einem natürlichen Felsschornstein einfassen.<!--/--></p><p><strong>Wildnahrung &amp; Wasser:</strong> <!--$-->Auf heißem Granit getrocknete Bergheidelbeeren, geröstete Camas-Zwiebeln, Wildlauch und eine gefasste kalte Quelle sechzig Schritte östlich.<!--/--></p><p><strong>Bei Regen:</strong> <!--$-->Ein silberner Wasservorhang fällt vor der Felskante in die Wiese, während zehntausend Tonnen sonnenwarmer Granit nachts Wärme abstrahlen.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/granite-overhang-hearth/e001/c003/p001" class="cr-btn cr-btn-primary" style="width:100%">Diesem Pfad im Book Reader folgen →</a></div></article><article data-hk="02322" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route3_stone_springhouse_completed_bark_porch_chanterelles.jpg" alt="At the restored 1930s mossy stone springhouse on a high tamarack saddle, Luke and Tessa lash the final covered porch binder pole while Sadie arranges baskets of golden chanterelles and red raspberries." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 1 • Option 3</span><h3>Das vergessene steinerne Quellhaus von 1930</h3><p><strong>Gelände:</strong> <!--$-->Windgeschützter Douglasien- und Lärchensattel am oberen Quellkopf<!--/--></p><p><strong>Bauplan:</strong> <!--$-->Einen sechzehn Fuß langen Douglasien-Firstbalken, Lärchensparren, dreilagige Zedernrinde und eine Südveranda auf vier intakte Feldsteinmauern von 1930 setzen.<!--/--></p><p><strong>Wildnahrung &amp; Wasser:</strong> <!--$-->Unter den Sparren getrocknete goldene Pfifferlinge, Waldhimbeeren, geröstete Wurzeln und ein 5,5 °C kühler steinerner Quelltrog im Inneren.<!--/--></p><p><strong>Bei Regen:</strong> <!--$-->Bergregen flüstert auf dicker Zedernrinde, während die kristallklare Quelle leise an der Nordwand entlangplätschert.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/old-lookout-ridge/e001/c003/p001" class="cr-btn cr-btn-primary" style="width:100%">Diesem Pfad im Book Reader folgen →</a></div></article></div><!--/--></div></section><section data-hk="0233" class="cr-section" aria-labelledby="august-crossroads-heading"><div class="cr-container"><span class="cr-kicker">Zweite Story Crossroads • August-Fülle (Kapitel 6 → Kapitel 8)</span><h2 id="august-crossroads-heading">Welches August-Handwerk bauen sechs Hände?</h2><p class="cr-lead">Nach dem Juli-Hochwasser und der letzten Prise Vorratssalz führen alle drei Lager wieder zusammen, bevor im August drei reine Wildnis-Handwerksprojekte zur Wahl stehen:</p><div style="margin-block:1.5rem 2rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c006/p001" class="cr-btn cr-btn-primary">August-Kreuzung in Kapitel 6 lesen →</a></div><!--$--><div data-hk="0234" class="cr-grid-3"><article data-hk="02350" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft1_alder_smokehouse_drying_racks.jpg" alt="In a golden August clearing, Luke adjusts the stone damper on a trench-fed cedar-bark smokehouse teepee venting thin blue smoke while Tessa and Sadie tend three woven willow tables of purple berry leather and smoked trout." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 2 • Handwerk 1</span><h3>Das Süßerlen-Räucherzelt &amp; Weidendarren</h3><p>Einen zehn Fuß langen, steingedeckten Kühlgraben zu einem Räuchertipi aus Zedernrinde neben erhöhten Weidentischen anlegen.</p><p><strong>August-Vorräte &amp; Handwerk:</strong> <!--$-->Fünf Dutzend goldbraun geräucherte Forellenstreifen und achtzehn Rindenrollen voll Heidelbeer-Fruchtleder—ganz ohne gekauftes Salz haltbar.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/alder-smokehouse-and-weir/e001/c007/p001" class="cr-btn cr-btn-primary" style="width:100%">Dieses August-Handwerk lesen →</a></div></article><article data-hk="02351" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft2_creek_clay_pottery_kiln_slate_cache.jpg" alt="Beside an ash-filled stone firing pit in Colville National Forest, Luke lifts a fire-mottled earthenware crock with forked green sticks while Sadie packs dried wild onions and berries into jars and Tessa covers a slate cache." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 2 • Handwerk 2</span><h3>Der Gletscherlehm-Brennofen &amp; Schieferkeller</h3><p>Den vom Juli-Hochwasser freigelegten blaugrauen Gletscherlehm mit Granitsand magern und in der Steingrube echte Keramikkrüge brennen.</p><p><strong>August-Vorräte &amp; Handwerk:</strong> <!--$-->Zwölf klingende Tonkrüge mit Kiefernharz-Schieferdeckeln in einer kühlen Moos- und Schiefergrube voller gerösteter Camas und Wildzwiebeln.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/creek-clay-kiln-and-root-cellar/e001/c007/p001" class="cr-btn cr-btn-primary" style="width:100%">Dieses August-Handwerk lesen →</a></div></article><article data-hk="02352" class="cr-card"><div><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/aug_2000_craft3_mint_soap_herbs_four_cord_woodshed.jpg" alt="Beside a four-cord split-tamarack woodshed stacked neat under cedar-bark eaves, Luke splits seasoned firewood while Sadie and Tessa tend a dripping V-shaped cedar wood-ash hopper, cured bars of mint soap, and hanging herbs." width="1200" height="675" loading="lazy"><div class="cr-card-body"><span class="cr-kicker">Kreuzung 2 • Handwerk 3</span><h3>Wildminz-Aschenseife, Kräuterdach &amp; Vier-Klafter-Schuppen</h3><p>Sechs Wochen weiße Erlenasche durch einen Zederntrichter filtern, um milde Wildminz- und Kiefernharzseife neben einem großen Holzschuppen zu sieden.</p><p><strong>August-Vorräte &amp; Handwerk:</strong> <!--$-->Gereifte Wildminz-Seifenstücke, Hagebutten- und Pfefferminzbündel unter den Sparren sowie vier volle Klafter trockenes Lärchenholz.<!--/--></p></div></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/paths/ash-lye-soap-and-cordwood-shed/e001/c007/p001" class="cr-btn cr-btn-primary" style="width:100%">Dieses August-Handwerk lesen →</a></div></article></div><!--/--></div></section><!--!$--></main><footer class="cr-footer"><div class="cr-container"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Eine Welt von RaggieSoft Story Crossroads</h2><p>Geschrieben, produziert und veröffentlicht von Michael P. Ragsdale über RaggieSoft Story Crossroads, Ocean View Archives und Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Im Book Reader lesen</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 In The Listening Room hören</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Universelles Lore-Archiv</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Offene Lizenzen:</strong> <!--$-->Der Quellcode steht unter der <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Kapitel, Figuren, Illustrationen und Liedtexte stehen unter <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (kommerzielle Anfragen über <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>RaggieSoft-Richtlinien:</strong> <a href="https://raggiesoft.com/about/privacy">Datenschutz</a> &bull; <a href="https://raggiesoft.com/about/terms">Nutzungsbedingungen</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">KI &amp; Kreativprozess | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Hinweis auf fiktive Personen und Einrichtungen"><strong>Hinweis zu fiktiven Personen &amp; Einrichtungen:</strong> <!--$-->Cedar Run ist ein Werk der Fiktion. Alle dargestellten Figuren (einschließlich Luke, Tessa und Sadie Bridger, Owen Sawyer sowie Richard und Evelyn Bridger), Bands, Universitäten (CPI, VDU), Unternehmen (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), Verkehrsbetriebe und Ereignisse sind frei erfunden. Reale geografische Bezeichnungen wie Colville National Forest und Kettle River Range dienen ausschließlich als Schauplatz für fiktive Orte wie Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives und RaggieSoft Story Crossroads sind nicht eingetragene persönliche Markennamen von Michael P. Ragsdale.<!--/--></div></div></footer></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213g" defer></script>
+  </body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="cs-CZ" data-site-locale="cs" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Stavba přístřešku a sběr | Průvodce Cedar Run</title>
+    <meta name="description" content="Sledujte, jak Luke, Tessa a Sadie promění malý stan v pevný domov z červeného cedru a říčního kamene vysoko na žulové skále." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/shelters" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Stavba přístřešku a sběr | Průvodce Cedar Run" />
+    <meta property="og:description" content="Sledujte, jak Luke, Tessa a Sadie promění malý stan v pevný domov z červeného cedru a říčního kamene vysoko na žulové skále." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/shelters" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jun_2000_route1_creek_bend_splitting_cedar_shakes.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jun_2000_route1_creek_bend_splitting_cedar_shakes.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Stavba přístřešku a sběr | Průvodce Cedar Run" />
+    <meta name="twitter:description" content="Sledujte, jak Luke, Tessa a Sadie promění malý stan v pevný domov z červeného cedru a říčního kamene vysoko na žulové skále." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jun_2000_route1_creek_bend_splitting_cedar_shakes.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Sledujte, jak Luke, Tessa a Sadie promění malý stan v pevný domov z červeného cedru a říčního kamene vysoko na žulové skále.","inLanguage":"cs-CZ","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213g" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index-DecsQ-Bt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUBvW-VL.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Přeskočit na hlavní průvodce lesem</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-container cr-header-inner"><a href="/" class="cr-brand" aria-label="Průvodce divočinou Cedar Run — Domů"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Trojcestný znak RaggieSoft Story Crossroads" width="40" height="40" class="cr-brand-emblem"><span><span class="cr-brand-title">Cedar Run</span><span class="cr-brand-sub">Divočina Colville • Story Crossroads</span></span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Otevřít nabídku" data-close-label="Zavřít nabídku" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Otevřít nabídku"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Sekce Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Lesní tábor</a></li><li data-hk="011"><a href="/triplets" class="cr-nav-link">Trojčata</a></li><li data-hk="012"><a href="/shelters" class="cr-nav-link" aria-current="page">Přístřešek a sběr</a></li><li data-hk="013"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="014"><a href="/sky-and-seasons" class="cr-nav-link">Déšť a hvězdy</a></li><li data-hk="015"><a href="/songbook" class="cr-nav-link">Zpěvník 1975</a></li></ul></nav><div class="cr-sky-switcher" role="group" aria-label="Osvětlení lesní oblohy"><button type="button" class="cr-sky-btn" aria-pressed="true">Auto</button><button type="button" class="cr-sky-btn" aria-pressed="false">☀️ Denní světlo</button><button type="button" class="cr-sky-btn" aria-pressed="false">🌌 Noční obloha</button></div></div></div></header><main id="main-content" tabindex="-1"><!--!$--><section data-hk="0220" class="cr-section"><div class="cr-container"><span class="cr-kicker">Lesní stavitelství a divoká spíž</span><h1>Jak jejich přístřešek roste týden po týdnu</h1><p class="cr-lead">Aniž by pokáceli jediný živý strom nebo navštívili obchod, stavějí trojčata na vysoké skále z padlého cedru, loupané douglasky, žuly, ledovcového jílu a darů hor.</p><!--$--><div data-hk="0221"><div class="cr-tablist" role="tablist" aria-label="Fáze stavby lesního přístřešku"><button data-hk="02220" type="button" role="tab" id="shelter-tab-0" class="cr-tab" aria-selected="true" tabindex="0">Fáze 1: Stan na skále</button><button data-hk="02221" type="button" role="tab" id="shelter-tab-1" class="cr-tab" aria-selected="false" tabindex="-1">Fáze 2: Vyvýšený rám</button><button data-hk="02222" type="button" role="tab" id="shelter-tab-2" class="cr-tab" aria-selected="false" tabindex="-1">Fáze 3: Veranda a průtrž</button><button data-hk="02223" type="button" role="tab" id="shelter-tab-3" class="cr-tab" aria-selected="false" tabindex="-1">Fáze 4: Srpnová spíž</button></div><!--$--><div data-hk="02230" role="tabpanel" id="shelter-panel-0" aria-labelledby="shelter-tab-0"><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Dny 1–2 • Konec června 2000</span><h3>Pětatřicet stop nad soutěskou: stan, kamenné ohniště a naprostý klid</h3><p>Protože odmítnou nízkou písečnou zátoku u vody kvůli hrozbě přívalové vody, postaví Luke, Tessa a Sadie stan o pětatřicet stop výš na pevné žulové terase.</p><h4>Nasbírané a ručně opracované materiály</h4><ul><li data-hk="022310">Modrobílý stan na 35 stop vysoké žulové římse</li><li data-hk="022311">Suché spodní větve borovice těžké a jemné cedrové lýko</li><li data-hk="022312">Kamenné ohniště zahloubené až na čistý minerální písek</li></ul><p><strong>Pohodlí v dešti a v noci:</strong> <!--$-->V bezpečí vysoko nad korytem pod sto stop vysokými borovicemi—se třemi hvězdami ve větracím okénku a bez jediného výkřiku.<!--/--></p></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_night_one_campfire_tent.jpg" alt="Luke, Tessa, and Sadie Bridger sitting peacefully on a fallen log by a small stone campfire in front of their blue-and-white dome tent under twilight pines as Sadie plays acoustic guitar." width="1200" height="675" loading="lazy"><figcaption class="cr-caption"><!--$-->Fáze<!--/--> <!--$-->1<!--/-->: <!--$-->Pětatřicet stop nad soutěskou: stan, kamenné ohniště a naprostý klid<!--/--></figcaption></figure></div></div><div data-hk="02232" role="tabpanel" id="shelter-panel-1" aria-labelledby="shelter-tab-1" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">1. týden • Konec června 2000</span><h3>Osmnáct palců nad chladnou zemí díky vývratovému cedru a douglasce</h3><p>Bez kácení živých stromů štípou rovná prkna z červeného cedru dědečkovým štípačem a modřínovou palicí a zvedají lůžko nad vlhkou půdu.</p><h4>Nasbírané a ručně opracované materiály</h4><ul><li data-hk="022330">Padlý kmen zeravu obrovského dlouhý osmdesát stop</li><li data-hk="022331">Oloupané nosníky z douglasky a rozsochaté podpěry hřebene</li><li data-hk="022332">Vázání ze smrkových kořenů a cedrové kůry</li></ul><p><strong>Pohodlí v dešti a v noci:</strong> <!--$-->Při letním dešti odtéká voda volně pod podlahou, zatímco kamenné ohniště odráží teplo dovnitř.<!--/--></p></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jun_2000_route1_creek_bend_splitting_cedar_shakes.jpg" alt="Luke splitting straight western red cedar planks beside a raised timber lean-to frame while Tessa checks a woven willow fish trap at the emerald creek edge and Sadie lays river hearth stones." width="1200" height="675" loading="lazy"><figcaption class="cr-caption"><!--$-->Fáze<!--/--> <!--$-->2<!--/-->: <!--$-->Osmnáct palců nad chladnou zemí díky vývratovému cedru a douglasce<!--/--></figcaption></figure></div></div><div data-hk="02234" role="tabpanel" id="shelter-panel-2" aria-labelledby="shelter-tab-2" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">2.–4. týden • Červenec 2000</span><h3>Utěsněné stěny, čtyřicet hodin povodně a krytá kytarová veranda</h3><p>Dokončeno právě ve chvíli, kdy dojde poslední hrst vloček: cedrové šindele, jílová malta a čtyřstopá stříška udrží všechny tři v suchu během čtyřicetihodinové průtrže, která pohřbí nízkou zátoku dole.</p><h4>Nasbírané a ručně opracované materiály</h4><ul><li data-hk="022350">Nasucho kladené žulové desky utěsněné jílem a mechem</li><li data-hk="022351">Dvojitě kryté štípané cedrové šindele a trojitá kůra</li><li data-hk="022352">Dřevěné kolíky na sušení u ohně a čtyřstopá krytá veranda</li></ul><p><strong>Pohodlí v dešti a v noci:</strong> <!--$-->Ani během čtyřiceti hodin lijáku neunikne dovnitř jediná kapka—tak vzniká píseň „Rain on Split Cedar“.<!--/--></p></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_storm_deluge_route1_cedar_cabin.jpg" alt="While heavy July mountain rain pours off their four-foot split-cedar porch eaves, Luke, Tessa, and Sadie sit warm and dry under a plaid wool blanket beside their glowing river-stone hearth as Sadie plays acoustic guitar." width="1200" height="675" loading="lazy"><figcaption class="cr-caption"><!--$-->Fáze<!--/--> <!--$-->3<!--/-->: <!--$-->Utěsněné stěny, čtyřicet hodin povodně a krytá kytarová veranda<!--/--></figcaption></figure></div></div><div data-hk="02236" role="tabpanel" id="shelter-panel-3" aria-labelledby="shelter-tab-3" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Srpen–Září 2000</span><h3>Uzení pstruzi, pálené nádoby, čtyři sáhy modřínu a první zlato</h3><p>V srpnové hojnosti přibývá studená udírna s ovocnými plackami, vypálené jílové nádoby nebo mátové mýdlo z popela a dřevník plný modřínu, než září poprvé pozlatí vysoký hřeben.</p><h4>Nasbírané a ručně opracované materiály</h4><ul><li data-hk="022370">Udírnové týpí z cedrové kůry a vyvýšené vrbové sušáky</li><li data-hk="022371">Kamenným pískem ostřené hliněné nádoby s břidlicovými víčky a smolou</li><li data-hk="022372">Čtyři sáhy štípaného modřínu a cedrová násypka na louhování popela</li></ul><p><strong>Pohodlí v dešti a v noci:</strong> <!--$-->Pětasedmdesát dní za plotem—se všemi 412 dolary nedotčenými—září po dešti od hřebene k hřebeni Mléčná dráha.<!--/--></p></div><figure class="cr-media-frame" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_milky_way_starry_sky.jpg" alt="Under a crystal-clear night sky blazing with the Milky Way galaxy between tall pines and cedars, Luke, Tessa, and Sadie sit wrapped in a wool blanket on the warm firelit porch of their cedar shelter." width="1200" height="675" loading="lazy"><figcaption class="cr-caption"><!--$-->Fáze<!--/--> <!--$-->4<!--/-->: <!--$-->Uzení pstruzi, pálené nádoby, čtyři sáhy modřínu a první zlato<!--/--></figcaption></figure></div></div><!--/--></div><!--/--></div></section><!--!$--><!--!$--></main><footer class="cr-footer"><div class="cr-container"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Svět RaggieSoft Story Crossroads</h2><p>Napsal, vyprodukoval a vydal Michael P. Ragsdale v rámci RaggieSoft Story Crossroads, Ocean View Archives a Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Číst v Book Readeru</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 Poslouchat v The Listening Room</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Univerzální archiv Lore</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Otevřené licence:</strong> <!--$-->Zdrojový kód je licencován pod <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Kapitoly, postavy, ilustrace a texty písní podléhají licenci <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (komerční dotazy přes <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>Zásady RaggieSoft:</strong> <a href="https://raggiesoft.com/about/privacy">Soukromí</a> &bull; <a href="https://raggiesoft.com/about/terms">Podmínky užití</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">AI a tvůrčí proces | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Prohlášení o fiktivních postavách a subjektech"><strong>Prohlášení o fiktivních osobách a subjektech:</strong> <!--$-->Cedar Run je dílem umělecké fikce. Všechny postavy (včetně Luka, Tessy a Sadie Bridgerových, Owena Sawyera a Richarda a Evelyn Bridgerových), kapely, univerzity (CPI, VDU), společnosti (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), dopravní podniky a události v síti RaggieSoft jsou fiktivní. Skutečné zeměpisné názvy jako Colville National Forest a Kettle River Range slouží výhradně jako kulisa pro fiktivní místa, například Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives a RaggieSoft Story Crossroads jsou nezapsané osobní obchodní značky Michaela P. Ragsdalea.<!--/--></div></div></footer></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213g" defer></script>
+  </body>
+</html>

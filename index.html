@@ -3,26 +3,27 @@
   ============================================================================
   index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
   ============================================================================
-  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB & ACCESSIBILITY GUIDE):
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
     What is this file?
-      This is the root HTML skeleton that Vite uses during development (`npm run dev`)
-      and that `scripts/prerender.mjs` populates at build time (`npm run build`) for
-      every static route on `https://cedarrun.raggiesoft.com`.
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
 
-    How Zero-Flash Day & Night Forest Theming Works:
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
       1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
          downloading CSS that this site natively supports both Daylight (`light`) and
-         Starlit Forest Night (`dark`) color schemes—automatically adapting OS scrollbars
-         and form controls without a blinding white flash!
-      2. The tiny synchronous `<script>` inside `<head>` checks if the visitor saved an
-         explicit `"day"` or `"night"` forest view in `localStorage` (`cedarrun_sky_mode`)
-         and stamps `data-forest-mode` onto `<html>` before the first pixel paints.
-      3. During `scripts/prerender.mjs`, SSR head and outlet markers are replaced
-         with route-specific `<title>`, OpenGraph meta cards, Schema.org JSON-LD,
-         SolidJS hydration script, and pre-rendered HTML!
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html>` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
   ============================================================================
 -->
-<html lang="en" data-forest-mode="auto">
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
   <head>
     <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
@@ -30,13 +31,40 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      // Map `fbclid` and companion social click parameters to `facebook / social` in GA4
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
       (function () {
         var cfg = {};
         var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
         try {
           var u = new URL(window.location.href);
           var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
           var ref = (document.referrer || '').toLowerCase();
           var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
           var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
@@ -49,7 +77,7 @@
               break;
             }
           }
-          var noiseKeys = ['fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
           var stripped = false;
           for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
           if (stripped) {
@@ -71,7 +99,7 @@
     <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
 
-    <!-- Synchronous Pre-Paint Forest Theme Restorer (Prevents Flash of Wrong Sky Mode) -->
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
     <script>
       (function () {
         try {
@@ -85,15 +113,15 @@
 
     <!--SSR_HEAD-->
 
-    <!-- Shared RaggieSoft Ecosystem Navigation Stylesheet -->
-    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261125g" />
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213g" />
     <!--SSR_HYDRATION-->
   </head>
   <body>
     <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
-    <a href="#main-content" class="cr-skip-link">Skip to main forest guide</a>
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link"><!--SSR_SKIP_LINK--></a>
 
-    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively by raggiesoft-network.js) -->
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
     <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
       <div class="rs-network-bar-inner">
         <span class="rs-network-label">✦ RaggieSoft Network:</span>
@@ -108,11 +136,11 @@
       </div>
     </nav>
 
-    <!-- SolidJS Pre-Rendered Application Root -->
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
     <div id="app"><!--SSR_OUTLET--></div>
 
-    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement Script -->
-    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261125g" defer></script>
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213g" defer></script>
     <script type="module" src="/src/entry-client.tsx"></script>
   </body>
 </html>

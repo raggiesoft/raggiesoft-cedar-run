@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="de-DE" data-site-locale="de" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Lieder aus Cedar Run | Dreistimmiger Berg-Folk</title>
+    <meta name="description" content="Lesen Sie Liedtexte und Hintergrundnotizen zum akustischen 1975er-Liederbuch der Bridger-Drillinge mit Gitarre und Holzperkussion." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/songbook" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Lieder aus Cedar Run | Dreistimmiger Berg-Folk" />
+    <meta property="og:description" content="Lesen Sie Liedtexte und Hintergrundnotizen zum akustischen 1975er-Liederbuch der Bridger-Drillinge mit Gitarre und Holzperkussion." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/songbook" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/covers/og/cedar-run.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/covers/og/cedar-run.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lieder aus Cedar Run | Dreistimmiger Berg-Folk" />
+    <meta name="twitter:description" content="Lesen Sie Liedtexte und Hintergrundnotizen zum akustischen 1975er-Liederbuch der Bridger-Drillinge mit Gitarre und Holzperkussion." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/covers/og/cedar-run.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Lesen Sie Liedtexte und Hintergrundnotizen zum akustischen 1975er-Liederbuch der Bridger-Drillinge mit Gitarre und Holzperkussion.","inLanguage":"de-DE","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261213g" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index-DecsQ-Bt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUBvW-VL.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Direkt zum Waldführer springen</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-container cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Wildnisführer — Startseite"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Drei-Wege-Emblem von RaggieSoft Story Crossroads" width="40" height="40" class="cr-brand-emblem"><span><span class="cr-brand-title">Cedar Run</span><span class="cr-brand-sub">Colville-Wildnis • Story Crossroads</span></span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Menü öffnen" data-close-label="Menü schließen" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Menü öffnen"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Bereiche von Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Waldlager</a></li><li data-hk="011"><a href="/triplets" class="cr-nav-link">Die Drillinge</a></li><li data-hk="012"><a href="/shelters" class="cr-nav-link">Bau &amp; Vorräte</a></li><li data-hk="013"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="014"><a href="/sky-and-seasons" class="cr-nav-link">Regen &amp; Sterne</a></li><li data-hk="015"><a href="/songbook" class="cr-nav-link" aria-current="page">Liederbuch 1975</a></li></ul></nav><div class="cr-sky-switcher" role="group" aria-label="Himmelsbeleuchtung im Wald"><button type="button" class="cr-sky-btn" aria-pressed="true">Auto</button><button type="button" class="cr-sky-btn" aria-pressed="false">☀️ Tageslicht</button><button type="button" class="cr-sky-btn" aria-pressed="false">🌌 Sternenhimmel</button></div></div></div></header><main id="main-content" tabindex="-1"><!--!$--><!--!$--><!--!$--><!--!$--><section data-hk="0250" class="cr-section"><div class="cr-container"><span class="cr-kicker">Engine Room Records • Warmer Folk-Rock-Geist von 1975</span><h1>Lieder aus Cedar Run</h1><p class="cr-lead">Jeden Abend an der Glut nimmt Sadie Großvater Owens Clearwater-Gitarre von 1974, Tessa spielt ihre gezapfte Zedern-Rhythmuskiste und alle drei singen dreistimmig.</p><!--$--><div data-hk="0251"><div class="cr-tablist" role="tablist" aria-label="Akustisches Liederbuch 1975 von Cedar Run"><button data-hk="02520" type="button" role="tab" id="song-tab-0" class="cr-tab" aria-selected="true" tabindex="0"><!--$-->01<!--/-->. <!--$-->Cedar Run<!--/--></button><button data-hk="02521" type="button" role="tab" id="song-tab-1" class="cr-tab" aria-selected="false" tabindex="-1"><!--$-->02<!--/-->. <!--$-->Rain on Split Cedar<!--/--></button><button data-hk="02522" type="button" role="tab" id="song-tab-2" class="cr-tab" aria-selected="false" tabindex="-1"><!--$-->03<!--/-->. <!--$-->Straight Grain and Silver Water<!--/--></button><button data-hk="02523" type="button" role="tab" id="song-tab-3" class="cr-tab" aria-selected="false" tabindex="-1"><!--$-->04<!--/-->. <!--$-->Huckleberry Sun (Three Walls of Stone)<!--/--></button><button data-hk="02524" type="button" role="tab" id="song-tab-4" class="cr-tab" aria-selected="false" tabindex="-1"><!--$-->05<!--/-->. <!--$-->Sixty Years Under the Moss<!--/--></button><button data-hk="02525" type="button" role="tab" id="song-tab-5" class="cr-tab" aria-selected="false" tabindex="-1"><!--$-->06<!--/-->. <!--$-->River of Stars Above the Pines<!--/--></button></div><!--$--><div data-hk="02530" role="tabpanel" id="song-panel-0" aria-labelledby="song-tab-0"><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Episode 1, Kapitel 1 • Schmelzwasser und Riesen-Lebensbaum</span><h3><!--$-->Lied<!--/--> <!--$-->01<!--/-->: <!--$-->Cedar Run<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Pastorale Berg-Folk-Ballade 1975 • Warmes Analogband<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Gezupfte 6- &amp; 12-saitige Akustikgitarren, Klavier, bundloser Bass, dreistimmige Harmonien<!--/--></p><p>Geschrieben nach ihrer allerersten stillen Nacht hinter dem Stacheldrahtzaun und dem morgendlichen Sprung ins klare Granitbecken.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p002" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="025310" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Eighteen summers screaming through the hallway and the floor
+Saying normal kids scatter when they reach an open door
+So we shouldered canvas rucksacks and Grandpa's old guitar
+Stepped across the back-fence wire beneath the evening star
+
+Carry me up to Cedar Run
+Where the cold spring meets the morning sun
+Three voices rising through the tall green pine
+No fence on the ridge, no dividing line</blockquote></div></div></div><div data-hk="02532" role="tabpanel" id="song-panel-1" aria-labelledby="song-tab-1" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Episode 1, Kapitel 5 • Als sich der Himmel über der Kettle Range öffnete</span><h3><!--$-->Lied<!--/--> <!--$-->02<!--/-->: <!--$-->Rain on Split Cedar<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Sanftes Drop-D-Fingerpicking 1975 &amp; Regenharmonie<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Fichten-Dreadnought in Drop-D, sanfte Holzperkussion, Zwillingsstimmen &amp; Bariton<!--/--></p><p>Komponiert unter ihrer gemeinsamen Steppdecke, während nasse Jeans am Steinherd trocknen und vierzig Stunden Starkregen auf das Dach trommeln.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c005/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="025330" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Let the gray cloud settle down the Kettle River draw
+Wash the sawdust off our knuckles, turn the pine duff soft and raw
+Every drop upon the roof-shakes is a wall against the past
+Just the white noise of the rainwater and peace that's built to last</blockquote></div></div></div><div data-hk="02534" role="tabpanel" id="song-panel-2" aria-labelledby="song-tab-2" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Pfad 1 • Die Zedernterrasse über der Bachbiegung</span><h3><!--$-->Lied<!--/--> <!--$-->03<!--/-->: <!--$-->Straight Grain and Silver Water<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Sonniger akustischer Erzählgroove der 1970er<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Zwei Stahlsaitengitarren, gezapfte Zedern-Perkussionskiste, warmer Kontrabass<!--/--></p><p>Im Takt von Großvater Owens Schindelmesser im geraden Zedernholz hoch über der Schlucht und Tessas frisch gefangenen Forellen.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/creek-bend-cedar-frame/e001/c003/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="025350" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Eighty feet of fallen heartwood seasoned ten years off the ground
+Every plank splits straight as music when the wooden maul comes down
+Willow basket in the riffle where the spotted cutthroat glide
+Supper sizzling on green alder with my sisters at my side</blockquote></div></div></div><div data-hk="02536" role="tabpanel" id="song-panel-3" aria-labelledby="song-tab-3" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Pfad 2 • Der sonnige Süd-Granitüberhang</span><h3><!--$-->Lied<!--/--> <!--$-->04<!--/-->: <!--$-->Huckleberry Sun (Three Walls of Stone)<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Warme Wiesenballade mit Akustikgitarre &amp; Klavier (1975)<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Gitarren-Arpeggien, warme Klavierakkorde, dreistimmiger Refrain<!--/--></p><p>Inspiriert von violett gefärbten Fingern in fünf Morgen Bergheidelbeeren und der gespeicherten Sonnenwärme der Granitwand.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/granite-overhang-hearth/e001/c003/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="025370" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Ten thousand tons of granite soaking June light all day long
+Breathing warmth back through the darkness like an ember in a song
+Purple berries on the flat rock, wild onion in the pot
+We got three walls built by glaciers and we love the roof we've got</blockquote></div></div></div><div data-hk="02538" role="tabpanel" id="song-panel-4" aria-labelledby="song-tab-4" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Pfad 3 • Das vergessene steinerne Quellhaus</span><h3><!--$-->Lied<!--/--> <!--$-->05<!--/-->: <!--$-->Sixty Years Under the Moss<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Nachdenklicher Hochkamm-Walzer mit Gitarre &amp; Mundharmonika<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Gezupfte Gitarre im 3/4-Takt, sanfte Mundharmonika, schwebender Geschwistergesang<!--/--></p><p>Gesungen unter frischen Lärchensparren auf den bemoosten Feldsteinmauern von 1930 neben der murmelnden Innenquelle.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/paths/old-lookout-ridge/e001/c003/p001" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="025390" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Whoever laid these gable stones back in nineteen-thirty-three
+Left a doorway facing southward and a cold spring running free
+Sixty summers under feather-moss waiting on the hill
+For three kids to raise the ridgepole while the evening turns to still</blockquote></div></div></div><div data-hk="0253a10" role="tabpanel" id="song-panel-5" aria-labelledby="song-tab-5" hidden><div class="cr-tabpanel-inner cr-grid-2"><div><span class="cr-kicker">Episode 1, Kapitel 5 • Wo einst die Sandbank lag (Mitternacht)</span><h3><!--$-->Lied<!--/--> <!--$-->06<!--/-->: <!--$-->River of Stars Above the Pines<!--/--></h3><p><strong>Musikalischer Klang:</strong> <!--$-->Weites 1975er-Nocturne • Klavierkaskaden &amp; 12-Saiter-Glanz<!--/--></p><p><strong>Arrangement:</strong> <!--$-->Akustisches Klavier, 12-saitige Flageoletts, getragene Gesangsharmonien in stiller Waldnacht<!--/--></p><p>Nachdem vierzig Stunden Flutregen die Bergluft reingewaschen haben, blicken Luke, Tessa und Sadie in Wolldecken gehüllt zur Milchstraße hinauf.</p><div class="cr-btn-row"><a href="https://books.raggiesoft.com/cedar-run/e001/c005/p002" class="cr-btn cr-btn-primary">Passendes Kapitel lesen →</a><a href="https://music.raggiesoft.com" class="cr-btn">The Listening Room besuchen →</a></div></div><div><h4>Liederheft am Lagerfeuer</h4><!--$--><p data-hk="0253a110" style="font-size:0.86rem;opacity:0.86;margin-bottom:0.55rem"><em>Hinweis zur Ausgabe: Die von Sadie, Tessa und Luke gesungenen Liedtexte bleiben im englischen Originalwortlaut erhalten.</em></p><!--/--><blockquote class="cr-lyric-sheet" lang="en-US" style="margin:0">Eighty miles from any streetlamp, after rain has washed the air
+There's an ocean made of starlight hanging silver up the stair
+Every world we used to dream of on a glowing living-room screen
+Shining real above the cedars in the deepest night we've seen</blockquote></div></div></div><!--/--></div><!--/--></div></section></main><footer class="cr-footer"><div class="cr-container"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Eine Welt von RaggieSoft Story Crossroads</h2><p>Geschrieben, produziert und veröffentlicht von Michael P. Ragsdale über RaggieSoft Story Crossroads, Ocean View Archives und Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Im Book Reader lesen</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 In The Listening Room hören</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Universelles Lore-Archiv</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Offene Lizenzen:</strong> <!--$-->Der Quellcode steht unter der <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Kapitel, Figuren, Illustrationen und Liedtexte stehen unter <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (kommerzielle Anfragen über <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>RaggieSoft-Richtlinien:</strong> <a href="https://raggiesoft.com/about/privacy">Datenschutz</a> &bull; <a href="https://raggiesoft.com/about/terms">Nutzungsbedingungen</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">KI &amp; Kreativprozess | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Hinweis auf fiktive Personen und Einrichtungen"><strong>Hinweis zu fiktiven Personen &amp; Einrichtungen:</strong> <!--$-->Cedar Run ist ein Werk der Fiktion. Alle dargestellten Figuren (einschließlich Luke, Tessa und Sadie Bridger, Owen Sawyer sowie Richard und Evelyn Bridger), Bands, Universitäten (CPI, VDU), Unternehmen (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), Verkehrsbetriebe und Ereignisse sind frei erfunden. Reale geografische Bezeichnungen wie Colville National Forest und Kettle River Range dienen ausschließlich als Schauplatz für fiktive Orte wie Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives und RaggieSoft Story Crossroads sind nicht eingetragene persönliche Markennamen von Michael P. Ragsdale.<!--/--></div></div></footer></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261213g" defer></script>
+  </body>
+</html>

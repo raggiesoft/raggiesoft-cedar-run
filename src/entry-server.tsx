@@ -1,34 +1,50 @@
 /**
  * @license MIT
  * ============================================================================
- * src/entry-server.tsx — Build-Time Node.js Static HTML Renderer
+ * src/entry-server.tsx — Build-Time Node.js 9-Language Static HTML Renderer
  * Property: https://cedarrun.raggiesoft.com (raggiesoft-cedar-run)
  * ============================================================================
- * PLAIN-ENGLISH OVERVIEW (100-LEVEL SOLIDJS SSG GUIDE):
- *   Why do we have both `entry-client.tsx` and `entry-server.tsx`?
- *     - `entry-server.tsx` (THIS FILE) runs once on our build machine during
- *       `npm run build`. It calls SolidJS's `renderToString()` and
- *       `generateHydrationScript()` to turn `<App initialPath={url} />` into
- *       finished HTML strings for every page (`index.html`, `/triplets`,
- *       `/shelters`, `/crossroads`, `/sky-and-seasons`, `/songbook`, `/404`).
- *     - That way, search engines, social-media link previews, and everyday
- *       visitors get complete HTML straight from Nginx with zero Node.js server
- *       needed in production!
+ * PLAIN-ENGLISH OVERVIEW (100-LEVEL SOLIDJS MULTILINGUAL SSG GUIDE):
+ *   Why do we pass both `routePath` AND `localeCode` into `renderRoute()`?
+ *     - At build time (`npm run build` -> `scripts/prerender.mjs`), Node.js
+ *       loops over all 9 RaggieSoft Network locales (`en-us`, `x-valdauran`,
+ *       `fr-ca`, `en-gb`, `en-ca`, `de`, `fr`, `cs`, `la`) and calls
+ *       `renderRoute(route.path, localeCode)`.
+ *     - SolidJS's `renderToString()` renders `<App />` directly in that target
+ *       language, producing 63 pure static HTML files (`7` pages × `9` locales)
+ *       inside `dist/_locales/<code>/` so Nginx serves localized HTML in
+ *       sub-millisecond time with zero Node.js server running in production!
  * ============================================================================
  */
 
 import { generateHydrationScript, renderToString } from 'solid-js/web';
 import { App } from './App';
-import { SITE_ROUTES } from './data/cedarRunData';
+import {
+  SUPPORTED_CEDAR_RUN_LOCALES,
+  type LocaleCode
+} from './data/cedarRunI18nTypes';
+import {
+  CEDAR_RUN_LOCALES,
+  getCedarRunLocalePack
+} from './data/cedarRunI18nWorld';
 
-export { SITE_ROUTES };
+export {
+  SUPPORTED_CEDAR_RUN_LOCALES,
+  CEDAR_RUN_LOCALES,
+  getCedarRunLocalePack
+};
 
 /**
- * Renders `<App />` for `routePath` into a static HTML string alongside Solid's
- * tiny inline `<script>` hydration bootstrap tag.
+ * Renders `<App />` for a specific `routePath` and `localeCode` into a static
+ * HTML string alongside SolidJS's inline `<script>` hydration bootstrap tag.
  */
-export function renderRoute(routePath: string): { html: string; hydrationScript: string } {
-  const html = renderToString(() => <App initialPath={routePath} />);
+export function renderRoute(
+  routePath: string,
+  localeCode: LocaleCode = 'en-us'
+): { html: string; hydrationScript: string } {
+  const html = renderToString(() => (
+    <App initialPath={routePath} initialLocale={localeCode} />
+  ));
   const hydrationScript = generateHydrationScript();
   return { html, hydrationScript };
 }
