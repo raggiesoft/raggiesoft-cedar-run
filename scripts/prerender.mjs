@@ -244,18 +244,11 @@ async function main() {
     getCedarRunEncyclopediaPack
   } = await import(ssrModuleUrl);
 
-  // Enforce 6-rule grave-accent Valdauràn orthography across world, about & encyclopedia bundles
-  verifyValdauranOrthography(
-    getCedarRunLocalePack('x-valdauran'),
-    getCedarRunAboutPack('x-valdauran'),
-    getCedarRunEncyclopediaPack('x-valdauran')
-  );
-
   const todayIso = new Date().toISOString().slice(0, 10);
   const sitemapUrls = [];
   let totalLocalizedHtmlPages = 0;
 
-  // 1. Pre-render ALL 9 locales into `dist/_locales/<code>/` (plus root `dist/` for `en-us`)
+  // 1. Pre-render canonical `en-US` routes directly into `dist/`
   for (const localeCode of SUPPORTED_CEDAR_RUN_LOCALES) {
     const pack = getCedarRunLocalePack(localeCode);
     const aboutPack = getCedarRunAboutPack(localeCode);
@@ -272,7 +265,6 @@ async function main() {
       encPack.extraRoutes[6]
     ];
     const localizedShell = localizeHtmlOpeningTag(baseTemplate, pack);
-    const localeOutDir = path.join(distDir, '_locales', localeCode);
 
     for (const route of allLocaleRoutes) {
       const canonicalUrl = route.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route.path}`;
@@ -292,18 +284,12 @@ async function main() {
         .replace('<!--SSR_SKIP_LINK-->', escapeHtml(pack.skipLink))
         .replace('<!--SSR_OUTLET-->', html);
 
-      // Write into `dist/_locales/<localeCode>/...`
-      writeRouteHtmlFiles(localeOutDir, route.path, fullHtml);
+      writeRouteHtmlFiles(distDir, route.path, fullHtml);
+      sitemapUrls.push(canonicalUrl);
       totalLocalizedHtmlPages++;
-
-      // For canonical default `en-us`, also write to top-level `dist/...`
-      if (localeCode === 'en-us') {
-        writeRouteHtmlFiles(distDir, route.path, fullHtml);
-        sitemapUrls.push(canonicalUrl);
-      }
     }
 
-    // Pre-render localized `404.html` inside `dist/_locales/<localeCode>/404.html`
+    // Pre-render `404.html` inside `dist/404.html`
     {
       const { html, hydrationScript } = renderRoute('/404', localeCode);
       const head404 = buildSeoHeadBlock({
@@ -320,12 +306,8 @@ async function main() {
         .replace('<!--SSR_SKIP_LINK-->', escapeHtml(pack.skipLink))
         .replace('<!--SSR_OUTLET-->', html);
 
-      fs.writeFileSync(path.join(localeOutDir, '404.html'), html404, 'utf-8');
+      fs.writeFileSync(path.join(distDir, '404.html'), html404, 'utf-8');
       totalLocalizedHtmlPages++;
-
-      if (localeCode === 'en-us') {
-        fs.writeFileSync(path.join(distDir, '404.html'), html404, 'utf-8');
-      }
     }
 
     console.log(

@@ -31,40 +31,16 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      // Map social click parameters to campaign attribution & clean noisy query params
       (function () {
         var cfg = {};
         var socialEvt = null;
-        var validLocales = {
-          'en-us': 'en-US',
-          'x-valdauran': 'x-valdauran',
-          'fr-ca': 'fr-CA',
-          'en-gb': 'en-GB',
-          'en-ca': 'en-CA',
-          'de': 'de-DE',
-          'fr': 'fr-FR',
-          'cs': 'cs-CZ',
-          'la': 'la'
-        };
         try {
+          localStorage.removeItem('rs_valdaura_locale');
+          document.cookie = 'rs_valdaura_locale=; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          document.cookie = 'rs_valdaura_locale=; Domain=.raggiesoft.com; Path=/; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure';
           var u = new URL(window.location.href);
           var sp = u.searchParams;
-          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
-          if (qLang && validLocales[qLang]) {
-            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
-            try {
-              var host = (window.location.hostname || '').toLowerCase();
-              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
-              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
-              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
-            } catch (eCk) {}
-            document.documentElement.setAttribute('lang', validLocales[qLang]);
-            document.documentElement.setAttribute('data-site-locale', qLang);
-            if (qLang === 'x-valdauran') {
-              document.documentElement.setAttribute('translate', 'no');
-              document.documentElement.classList.add('notranslate');
-            }
-          }
           var ref = (document.referrer || '').toLowerCase();
           var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
           var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
