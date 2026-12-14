@@ -192,6 +192,8 @@ export const FR_CA_PACK: CedarRunLocalePack = {
   tripletsPageHeading: 'Luke, Tessa et Sadie Bridger',
   tripletsPageLead:
     'Luke et ses sœurs jumelles Tessa et Sadie sont partis avec seulement trois sacs de toile—et dix-huit ans d’habitude de travailler ensemble à six mains.',
+  tripletsHeroAlt:
+    'Jeans jetés à la hâte, chemise en flanelle olive froissée, henley crème, chandail rayé et bottes de cuir délacées posés au sec sur un rocher de granit au soleil près de Cedar Run tandis que Luke, Tessa et Sadie rient jusqu’aux clavicules dans l’eau émeraude.',
   tripletsHeroCaption:
     'Premier matin à Cedar Run : garder leurs seuls vêtements de coton bien au sec sur le granit chaud pendant que l’eau vive efface dix-huit ans de tension.',
   tripletSpotLabel: 'Comment le ou la reconnaître :',
@@ -682,6 +684,8 @@ export const DE_PACK: CedarRunLocalePack = {
   tripletsPageHeading: 'Luke, Tessa und Sadie Bridger',
   tripletsPageLead:
     'Luke und seine eineiigen Zwillingsschwestern Tessa und Sadie nahmen nur mit, was in drei Leinenrucksäcke passte—sowie achtzehn Jahre Übung darin, mit sechs Händen nahtlos zusammenzuarbeiten.',
+  tripletsHeroAlt:
+    'Achtlos hingeworfene Jeans, zerknittertes olivgrünes Flanellhemd, cremefarbenes Henley, gestreiftes Shirt und abgestreifte Lederstiefel liegen trocken auf einem sonnigen Granitfelsen am Cedar Run, während Luke, Tessa und Sadie bis zu den Schlüsselbeinen im smaragdgrünen Schmelzwasser lachen.',
   tripletsHeroCaption:
     'Der erste Morgen am Cedar Run: Die einzige Baumwollkleidung bleibt trocken auf warmem Granit, während das kalte Schmelzwasser achtzehn Jahre Anspannung abwäscht.',
   tripletSpotLabel: 'Auf einen Blick erkennbar:',
@@ -1137,6 +1141,8 @@ export const CS_PACK: CedarRunLocalePack = {
   tripletsPageHeading: 'Luke, Tessa a Sadie Bridgerovi',
   tripletsPageLead:
     'Luke a jeho jednovaječné sestry Tessa a Sadie odešli jen s tím, co se vešlo do tří plátěných batohů—a s osmnácti lety souhry šesti rukou.',
+  tripletsHeroAlt:
+    'Ledabyle odhozené džíny, zmačkaná olivová flanelová košile, krémové triko, pruhované tričko a zuté kožené boty leží v suchu na slunné žulové skále u Cedar Run, zatímco se Luke, Tessa a Sadie smějí po klíční kosti ve smaragdové tůni.',
   tripletsHeroCaption:
     'První ráno u Cedar Run: jediné bavlněné oblečení zůstává suché na teplé žule, zatímco ledová voda smývá osmnáct let napětí.',
   tripletSpotLabel: 'Jak je poznáte na první pohled:',
@@ -1591,6 +1597,8 @@ export const LA_PACK: CedarRunLocalePack = {
   tripletsPageHeading: 'Lucas, Tessa et Sadia Bridger',
   tripletsPageLead:
     'Frater Lucas et sorores geminae Tessa Sadiaque nihil nisi tres saccos carbaseos secum tulerunt—atque octodecim annorum usum sex manibus concorditer operandi.',
+  tripletsHeroAlt:
+    'Vestes xylinae temere iactae et calcei coriacei soluti in saxo granitico aprico sicci iacent ad Cedar Run dum Lucas, Tessa et Sadia tenus claviculis in stagno smaragdino rident.',
   tripletsHeroCaption:
     'Mane primum ad Cedar Run: vestes xylinas unicas in saxo aprico siccas servantes dum aqua nivalis vetus certamen domus abluit.',
   tripletSpotLabel: 'Signa Aspectus:',

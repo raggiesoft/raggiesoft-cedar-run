@@ -501,7 +501,7 @@ export const EN_US_PACK: CedarRunLocalePack = {
   tripletsPageLead:
     'Fraternal brother Luke and identical twin sisters Tessa and Sadie left with only what fit in three canvas packs—plus eighteen years of working seamlessly with six hands.',
   tripletsHeroAlt:
-    'Folded jeans, olive flannel, cream henley, striped tee, and leather boots stacked neatly dry on a sunlit granite boulder beside Cedar Run while Luke, Tessa, and Sadie laugh collarbone-deep in the brisk emerald snowmelt pool.',
+    'Casually tossed jeans, rumpled olive flannel, cream henley, striped tee, and kicked-off unlaced leather boots resting dry on a sunlit granite boulder beside Cedar Run while Luke, Tessa, and Sadie laugh collarbone-deep in the brisk emerald snowmelt pool.',
   tripletsHeroCaption:
     'Morning One on Cedar Run: keeping their only cotton clothes bone-dry on warm granite boulders while washing eighteen years of house tension away in snowmelt.',
   tripletSpotLabel: 'How to Spot at a Glance:',
@@ -1099,6 +1099,8 @@ export const X_VALDAURAN_PACK: CedarRunLocalePack = {
   tripletsPageHeading: 'Luke, Tessa e Sadie Bridger',
   tripletsPageLead:
     'El fràire Luke e las sorèldas dzemèldas Tessa e Sadie son partìts amb sòmament tres sàcs de tèla—e dètz-e-uèit àns d’abitud de trabalhàr a sièis màns.',
+  tripletsHeroAlt:
+    'Pantalòns de tèla blàva, camìsa de flanèla olìva, camìsa crèma, tricòt raiàt e bòtas de cuèr gitats sens òrdre al sèc sus una ròca de granìt al solèlh vèrs Cedar Run mentre Luke, Tessa e Sadie rìson dins l’àiga esmeràlda.',
   tripletsHeroCaption:
     'Primièr matìn a Cedar Run : gardàr lors sòlas vèstis de cotòn sècas sus el granìt càld mentre l’àiga frèsca làva dètz-e-uèit àns de tensiòn.',
   tripletSpotLabel: 'Còm el Reconèisser :',
