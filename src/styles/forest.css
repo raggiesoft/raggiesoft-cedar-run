@@ -406,6 +406,156 @@
     padding-block: 2.75rem;
     border-block-end: 1px solid color-mix(in oklab, var(--cr-border) 45%, transparent);
   }
+
+  /* Two-Column Interior Worldbuilding Layout with Sticky Navigation Sidebar */
+  .cr-interior-shell {
+    display: grid;
+    grid-template-columns: minmax(15.5rem, 18rem) minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 58rem) {
+    .cr-interior-shell {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .cr-sidebar {
+    position: sticky;
+    top: 5.25rem;
+    background-color: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-radius: var(--cr-radius-lg);
+    padding: 1.25rem;
+  }
+
+  @media (max-width: 58rem) {
+    .cr-sidebar {
+      position: static;
+    }
+  }
+
+  .cr-sidebar-group + .cr-sidebar-group {
+    margin-block-start: 1.15rem;
+    padding-block-start: 1.05rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--cr-border) 45%, transparent);
+  }
+
+  .cr-sidebar-heading {
+    font-family: var(--cr-font-sans);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cr-muted);
+    margin-block: 0 0.55rem;
+  }
+
+  .cr-sidebar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .cr-sidebar-link {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--cr-radius-md);
+    border: 1px solid transparent;
+    border-inline-start-width: 3px;
+    text-decoration: none;
+    color: var(--cr-text);
+    font-size: 0.91rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .cr-sidebar-link:hover {
+    background-color: var(--cr-elevated);
+  }
+
+  /* Shape + 3px left border + underline + badge background (never color alone — WCAG 1.4.1) */
+  .cr-sidebar-link[aria-current='page'] {
+    background-color: var(--cr-badge-bg);
+    border-color: var(--cr-primary);
+    border-inline-start-color: var(--cr-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .cr-sidebar-anchor {
+    display: block;
+    padding: 0.32rem 0.7rem;
+    border-radius: var(--cr-radius-md);
+    text-decoration: none;
+    color: var(--cr-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    border-inline-start: 2px solid color-mix(in oklab, var(--cr-border) 55%, transparent);
+  }
+
+  .cr-sidebar-anchor:hover {
+    color: var(--cr-text);
+    background-color: var(--cr-elevated);
+    border-inline-start-color: var(--cr-primary);
+  }
+
+  .cr-interior-main {
+    min-width: 0;
+  }
+
+  .cr-dossier-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-block-start: 1.75rem;
+  }
+
+  .cr-dossier-card {
+    background-color: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-radius: var(--cr-radius-lg);
+    overflow: hidden;
+    scroll-margin-top: 6rem;
+  }
+
+  .cr-dossier-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .cr-dossier-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cr-dossier-media {
+    background-color: var(--cr-elevated);
+    border-inline-start: 1px solid var(--cr-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 48rem) {
+    .cr-dossier-media {
+      border-inline-start: none;
+      border-block-start: 1px solid var(--cr-border);
+    }
+  }
+
+  .cr-dossier-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 /* ==========================================================================

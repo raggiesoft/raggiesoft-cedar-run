@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="x-valdauran" data-site-locale="x-valdauran" translate="no" class="notranslate" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Luòcs de Cedar Run | Guìda del Bòsc de Colville</title>
+    <meta name="description" content="Exploràtz las crèstas de granìt sens volcàns de Cedar Run : la terràssa de cèdre, el bacin d’esmeràlda, l’abrìc de ròca e la fònt de pèira." />
+    <meta name="robots" content="index,follow" />
+    <meta name="google" content="notranslate" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/about/locations" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="Luòcs de Cedar Run | Guìda del Bòsc de Colville" />
+    <meta property="og:description" content="Exploràtz las crèstas de granìt sens volcàns de Cedar Run : la terràssa de cèdre, el bacin d’esmeràlda, l’abrìc de ròca e la fònt de pèira." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/about/locations" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route1_completed_cedar_shake_porch_thimbleberries.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route1_completed_cedar_shake_porch_thimbleberries.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Luòcs de Cedar Run | Guìda del Bòsc de Colville" />
+    <meta name="twitter:description" content="Exploràtz las crèstas de granìt sens volcàns de Cedar Run : la terràssa de cèdre, el bacin d’esmeràlda, l’abrìc de ròca e la fònt de pèira." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route1_completed_cedar_shake_porch_thimbleberries.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Exploràtz las crèstas de granìt sens volcàns de Cedar Run : la terràssa de cèdre, el bacin d’esmeràlda, l’abrìc de ròca e la fònt de pèira.","inLanguage":"x-valdauran","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214b" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index-CBxAB8i9.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cird_k8N.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Anàr al guìda principàld del bòsc</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-container cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Guìda Salvàtge — Acuèld"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="Emblèma a tres camìns RaggieSoft Story Crossroads" width="40" height="40" class="cr-brand-emblem"><span><span class="cr-brand-title">Cedar Run</span><span class="cr-brand-sub">Bòsc de Colville • Story Crossroads</span></span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Obrìr el menù" data-close-label="Tancàr el menù" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Obrìr el menù"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Secziòns de Cedar Run"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Càmp del Bòsc</a></li><li data-hk="011"><a href="/about" class="cr-nav-link">Sus Cedar Run</a></li><li data-hk="012"><a href="/about/characters" class="cr-nav-link">Personàtges</a></li><li data-hk="013"><a href="/about/locations" class="cr-nav-link" aria-current="page">Luòcs de la Vàl</a></li><li data-hk="014"><a href="/shelters" class="cr-nav-link">Abrìc e Recòlta</a></li><li data-hk="015"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="016"><a href="/sky-and-seasons" class="cr-nav-link">Plùia e Estèlas</a></li><li data-hk="017"><a href="/songbook" class="cr-nav-link">Canzonièr 1975</a></li></ul></nav><div class="cr-sky-switcher" role="group" aria-label="Lùm del cèld del bòsc"><button type="button" class="cr-sky-btn" aria-pressed="true">Àuto</button><button type="button" class="cr-sky-btn" aria-pressed="false">☀️ Dzòrn</button><button type="button" class="cr-sky-btn" aria-pressed="false">🌌 Cèld d’Estèlas</button></div></div></div></header><main id="main-content" tabindex="-1"><!--!$--><!--!$--><section data-hk="0230" class="cr-section"><div class="cr-container cr-interior-shell"><!--$--><aside data-hk="0231" class="cr-sidebar" aria-label="Navigaciòn de la Guìda de Cedar Run"><!--$--><div data-hk="02320" class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Sus Aquèsta Pàgina</h2><ul class="cr-sidebar-list"><li data-hk="023210"><a href="#creek-bend-terrace" class="cr-sidebar-anchor">El Rìu Cedar Run e la Terràssa de Granìt a 35 Pès</a></li><li data-hk="023211"><a href="#flood-scoured-plunge-pool" class="cr-sidebar-anchor">La Plàdza Englotìda e el Bacin Nòu de Granìt Esmeràlda</a></li><li data-hk="023212"><a href="#south-granite-overhang" class="cr-sidebar-anchor">L’Abrìc de Granìt al Solèlh e el Pràt d’Amèrdzes</a></li><li data-hk="023213"><a href="#stone-springhouse-saddle" class="cr-sidebar-anchor">La Fònt de Pèira Oblidàda dels Àns 1930</a></li><li data-hk="023214"><a href="#pebble-hazelnut-draw" class="cr-sidebar-anchor">El Vallòn d’Avelànas e de Gratacùls de Pebble</a></li><li data-hk="023215"><a href="#kettle-crest-and-spur" class="cr-sidebar-anchor">El Camìn Emportàt 470-B e la Crèsta de Kettle Range</a></li></ul></div><!--/--><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Sus l’Istòria</h2><ul class="cr-sidebar-list"><li><a href="/" class="cr-sidebar-link">Camp del Bòsc (Acuèlh)</a></li><li><a href="/about" class="cr-sidebar-link">Sus Cedar Run</a></li><li><a href="/about/characters" class="cr-sidebar-link">Personàtges e Pebble</a></li><li><a href="/about/locations" class="cr-sidebar-link" aria-current="page">Luòcs de la Vàl</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Guìdas Interactìvas</h2><ul class="cr-sidebar-list"><li><a href="/triplets" class="cr-sidebar-link">Inventàri dels Sàcs</a></li><li><a href="/shelters" class="cr-sidebar-link">Constructòr d’Abrìc (4 Etàpas)</a></li><li><a href="/crossroads" class="cr-sidebar-link">3 Crossroads (27 Camìns)</a></li><li><a href="/sky-and-seasons" class="cr-sidebar-link">Pluèia, Nèu e Vìa Lactèa</a></li><li><a href="/songbook" class="cr-sidebar-link">Canzonièr Acùstic 1975</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Legìr dins Book Reader</h2><div style="display:flex;flex-direction:column;gap:0.55rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary" style="width:100%;font-size:0.86rem;padding:0.55rem 0.85rem">Legìr l’Episòdi 1 (Dzùnh 2000)</a><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn" style="width:100%;font-size:0.86rem;padding:0.55rem 0.85rem">Legìr l’Episòdi 2 (Autòmne e Nèu)</a></div></div></aside><!--/--><div class="cr-interior-main"><span class="cr-kicker">Sus Cedar Run • Geografìa Granìtica Sens Volcàns</span><h1>Luòcs de la Vàl de Cedar Run (1 900 – 5 000 Pès)</h1><p class="cr-lead">Amagàda dins las crèstas de granìt ancian de Kettle River Range al nòrd-èst de Washington—a centenàts de mìlhas de tot volcàn—Cedar Run travèrsa una vàl abrigàda de cèdres ròdzes, mèlses dauràts e bacins d’àiga pùra.</p><div class="cr-dossier-stack"><article data-hk="02330" id="creek-bend-terrace" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Ancòra Comunàla e Opciòn 1 • 1 900 pès</span><h2>El Rìu Cedar Run e la Terràssa de Granìt a 35 Pès</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Terràssa de granìt abrigàda a 1 900 pès, trènta-cìnc pès sus el corrent.<!--/--></p><p>Luòc del primièr campamènt vèrs un grand cèdre ròdze casùt de uèitanta pès, luènh dels vènts d’ivèrn e al dessùs de las trùitas.</p><p style="margin-bottom:0"><strong>Importància dins l’Istòria :</strong> <!--$-->Acuèlh de la cabàna en cèdre fendùt, del pòrge per la guitàrra, e del balcòn de ròca d’ònt agàchan el dilùvi en seguretàt.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route1_completed_cedar_shake_porch_thimbleberries.jpg" alt="Cabàna en cèdre ròdze fendùt sus la terràssa nàuta al dessùs de Cedar Run." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">La cabàna de la terràssa a 35 pès bastìda entièramènt amb cèdre mòrt casùt.</figcaption></figure></div></article><article data-hk="02331" id="flood-scoured-plunge-pool" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Leiçòn de la Gòrdza • 1 865 pès</span><h2>La Plàdza Englotìda e el Bacin Nòu de Granìt Esmeràlda</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Fòns estrèit de granìt que recèp l’àiga de cìnc mìlhas carràdas de montànha.<!--/--></p><p>El 20 de dzùnh, una plàdza bàssa de sàbla blànca semblàva perfèita, mas els triplèts la refusèron. Sètz dzòrns pus tàrd, quarànta òras de pluèia l’englotiguèron jos dòtze pès d’àiga furiòsa.</p><p style="margin-bottom:0"><strong>Çò que el Dilùvi Daissèc :</strong> <!--$-->L’àiga escavèc un bacin de granìt blànc prigònd de sièis pès al solèlh e descobriguèc una vèna pùra d’ardzìla blàva per la terralha.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_cedar_run_raging_flood_burying_sandbar.jpg" alt="Tessa, Luke e Sadie sus la ròca nàuta agachànt el dilùvi cobrìr la plàdza bàssa." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">8 de dzulhèt de 2000 : dòtze pès de corrent cobrissènt la plàdza bàssa escartàda en dzùnh.</figcaption></figure></div></article><article data-hk="02332" id="south-granite-overhang" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Opciòn 2 • 2 150 pès Vèrs el Sud</span><h2>L’Abrìc de Granìt al Solèlh e el Pràt d’Amèrdzes</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Balma sèca de granìt prigònda de dòtze pès viràda al sud davànt cìnc àcres de bàias.<!--/--></p><p>A mièdza mìlha pus nàut, un tèit naturàl de ròca domìna cìnc àcres d’amèrdzes salvàtges, cèbas e bὺlbes de camàs.</p><p style="margin-bottom:0"><strong>Avantàtge d’Autòmne :</strong> <!--$-->El solèlh bàs d’octòbre càlfa prigondamènt la pèira viva darrièr lor dobla parèt isolàda.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route2_granite_overhang_completed_hearth_drying_berries.jpg" alt="Abrìc de pèira sèca e d’ardzìla jos el grand surplòmb de granìt davànt el pràt." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">L’abrìc de granìt al sud davànt cìnc àcres de bàias de montànha.</figcaption></figure></div></article><article data-hk="02333" id="stone-springhouse-saddle" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Opciòn 3 • 2 350 pès Còl dels Mèlses</span><h2>La Fònt de Pèira Oblidàda dels Àns 1930</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Còl abrigàt a 2 350 pès amb una fònt intèrna constànta a 42 gràds.<!--/--></p><p>Jos seissànta àns de mòssa s’amàgan quàtre muràlhas de pèira dels àns 1930 amb un bacin d’àiga clàra que dzèla dzamài.</p><p style="margin-bottom:0"><strong> Bèl Autòmne Dauràt :</strong> <!--$-->Enrodàda de bolets dauràts en estìu e de grànds mèlses que vèrsan un tapìs d’agùlhas sècas e dauràdas en octòbre.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/paths/jul_2000_route3_stone_springhouse_completed_bark_porch_chanterelles.jpg" alt="Fònt de pèira dels àns 1930 restauràda amb tèit de cèdre e panièrs de bolets dauràts." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">La fònt de pèira restauràda amb son àiga clàra a 42 gràds.</figcaption></figure></div></article><article data-hk="02334" id="pebble-hazelnut-draw" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Descobèrta de l’Episòdi 2 • Vallòn Asolelhàt</span><h2>El Vallòn d’Avelànas e de Gratacùls de Pebble</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Plec de granìt abrigàt del vènt del nòrd a tres cènts pàsses darrièr el camp.<!--/--></p><p>Descobèrt quànd Pebble pàusa tres avelànas frèscas sus sa pèira d’escàmbi el matìn del primièr dzèl de setèmbre.</p><p style="margin-bottom:0"><strong>Resèrva per l’Ivèrn :</strong> <!--$-->Provesìs quatòrze lìuras d’avelànas dòlzas e de gratacùls ròdzes adolcìts pel dzèl—amb cada cinquèn nuclèu per Pebble.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e001/jul_2000_pebble_woodrat_quartz_trade_rafter_beam.jpg" alt="Pebble sus una tràu de cèdre tenènt un còdol de quàrtz blànc." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Las sortìdas noctùrnas de Pebble menèron els triplèts drèit al vallòn d’avelànas.</figcaption></figure></div></article><article data-hk="02335" id="kettle-crest-and-spur" class="cr-dossier-card"><div class="cr-dossier-grid"><div class="cr-card-body"><span class="cr-kicker">Orizònt Nàut • 1 900 – 5 000+ pès</span><h2>El Camìn Emportàt 470-B e la Crèsta de Kettle Range</h2><p><strong>Altitùd e Clìma :</strong> <!--$-->Cìnc mìlhas de ravin de granìt sens veitùras jos una crèsta de 5 000 pès.<!--/--></p><p>L’ancian pònt forestièr emportàt fa desènas d’àns protèdza Cedar Run de tot bruch de ròta jos un cèl estelàt de premièra clartàt.</p><p style="margin-bottom:0"><strong>Calendàri Viu :</strong> <!--$-->La crèsta de 5 000 pès mòstra el primièr dauràt dels mèlses el 3 de setèmbre e la lìnha blànca de nèu que davàla en octòbre.<!--/--></p></div><figure class="cr-dossier-media" style="margin:0"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/oct_2000_white_snowline_walking_down_ridge_hearth_pebble.jpg" alt="Vista dempuèi la cabàna càlda sus la lìnha blànca de nèu a mièdza montànha mentre Pebble dòrm." width="1200" height="675" loading="lazy"><figcaption class="cr-caption">Fìn d’octòbre : agachàr la lìnha de nèu davàlar las crèstas dempuèi una sàla a 70 gràds.</figcaption></figure></div></article></div></div></div></section><!--!$--><!--!$--><!--!$--><!--!$--></main><footer class="cr-footer"><div class="cr-container"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • Un Mònd RaggieSoft Story Crossroads</h2><p>Escrìch, prodùit e publicàt per Michael P. Ragsdale a travèrs RaggieSoft Story Crossroads, Ocean View Archives e Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Legìr en Book Reader</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 Escoltàr en The Listening Room</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Archìu Universàld de Lore</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Licèncias Dubèrtas :</strong> <!--$-->El còde fònt es publicàt sòta la <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Els capìtolds, personàtges, imàtges e paràulas son sòta <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (demàndas comerciàldas via <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>Governànça RaggieSoft :</strong> <a href="https://raggiesoft.com/about/privacy">Confidencialitàt</a> &bull; <a href="https://raggiesoft.com/about/terms">Condiziòns d’Ùs</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">IA e Creaziòn | Governànça RaggieSoft</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Avìs d’òbra de ficziòn"><strong>Avìs de Personàtges e Entitàts Fictìus :</strong> <!--$-->Cedar Run es una òbra de ficziòn. Tots els personàtges (inclùs Luke, Tessa e Sadie Bridger, Owen Sawyer e Richard e Evelyn Bridger), grùps, universitats (CPI, VDU), entrepròsas (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), transpòrts e evenimènts son fictìus. Els nòms geogràfics publìcs còm Colville National Forest e Kettle River Range sèrvon sòmament de càdre a de luòcs fictìus còm Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives e RaggieSoft Story Crossroads son de nòms de màrca personàlds non constituìts en societàt de Michael P. Ragsdale.<!--/--></div></div></footer></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214b" defer></script>
+  </body>
+</html>

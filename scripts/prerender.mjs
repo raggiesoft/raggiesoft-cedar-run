@@ -175,7 +175,7 @@ function buildSeoHeadBlock({
  * Validates that Valdauràn (`x-valdauran`) translated strings use grave accents
  * (`à, è, ì, ò, ù`) exclusively and never leak acute vowels (`á, é, í, ó, ú`).
  */
-function verifyValdauranOrthography(valdauranPack) {
+function verifyValdauranOrthography(valdauranPack, valdauranAboutPack) {
   const acutePattern = /[áéíóúÁÉÍÓÚ]/;
   const checkString = (label, value) => {
     if (typeof value === 'string' && acutePattern.test(value)) {
@@ -185,21 +185,32 @@ function verifyValdauranOrthography(valdauranPack) {
     }
   };
 
-  for (const [key, val] of Object.entries(valdauranPack)) {
-    if (key === 'songs') continue; // `songs[].excerptLyrics` stay in original English
-    if (typeof val === 'string') {
-      checkString(key, val);
-    } else if (Array.isArray(val)) {
-      val.forEach((item, idx) => {
-        for (const [subK, subV] of Object.entries(item)) {
-          if (typeof subV === 'string') checkString(`${key}[${idx}].${subK}`, subV);
-          if (Array.isArray(subV)) {
-            subV.forEach((s, sIdx) => checkString(`${key}[${idx}].${subK}[${sIdx}]`, s));
+  const inspectBundle = (prefix, bundle) => {
+    for (const [key, val] of Object.entries(bundle)) {
+      if (key === 'songs') continue; // `songs[].excerptLyrics` stay in original English
+      if (typeof val === 'string') {
+        checkString(`${prefix}.${key}`, val);
+      } else if (Array.isArray(val)) {
+        val.forEach((item, idx) => {
+          if (typeof item === 'string') {
+            checkString(`${prefix}.${key}[${idx}]`, item);
+            return;
           }
-        }
-      });
+          for (const [subK, subV] of Object.entries(item)) {
+            if (typeof subV === 'string') checkString(`${prefix}.${key}[${idx}].${subK}`, subV);
+            if (Array.isArray(subV)) {
+              subV.forEach((s, sIdx) =>
+                checkString(`${prefix}.${key}[${idx}].${subK}[${sIdx}]`, s)
+              );
+            }
+          }
+        });
+      }
     }
-  }
+  };
+
+  inspectBundle('world', valdauranPack);
+  inspectBundle('about', valdauranAboutPack);
 }
 
 /**
@@ -212,7 +223,9 @@ function writeRouteHtmlFiles(baseOutDir, routePath, fullHtml) {
     fs.writeFileSync(path.join(baseOutDir, 'index.html'), fullHtml, 'utf-8');
   } else {
     const slug = routePath.replace(/^\//, '');
-    fs.writeFileSync(path.join(baseOutDir, `${slug}.html`), fullHtml, 'utf-8');
+    const flatHtmlPath = path.join(baseOutDir, `${slug}.html`);
+    fs.mkdirSync(path.dirname(flatHtmlPath), { recursive: true });
+    fs.writeFileSync(flatHtmlPath, fullHtml, 'utf-8');
     const nestedDir = path.join(baseOutDir, slug);
     fs.mkdirSync(nestedDir, { recursive: true });
     fs.writeFileSync(path.join(nestedDir, 'index.html'), fullHtml, 'utf-8');
@@ -236,11 +249,15 @@ async function main() {
   const {
     renderRoute,
     SUPPORTED_CEDAR_RUN_LOCALES,
-    getCedarRunLocalePack
+    getCedarRunLocalePack,
+    getCedarRunAboutPack
   } = await import(ssrModuleUrl);
 
-  // Enforce 6-rule grave-accent Valdauràn orthography before rendering
-  verifyValdauranOrthography(getCedarRunLocalePack('x-valdauran'));
+  // Enforce 6-rule grave-accent Valdauràn orthography across BOTH world & about bundles
+  verifyValdauranOrthography(
+    getCedarRunLocalePack('x-valdauran'),
+    getCedarRunAboutPack('x-valdauran')
+  );
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const sitemapUrls = [];
@@ -249,10 +266,16 @@ async function main() {
   // 1. Pre-render ALL 9 locales into `dist/_locales/<code>/` (plus root `dist/` for `en-us`)
   for (const localeCode of SUPPORTED_CEDAR_RUN_LOCALES) {
     const pack = getCedarRunLocalePack(localeCode);
+    const aboutPack = getCedarRunAboutPack(localeCode);
+    const allLocaleRoutes = [
+      pack.routes[0],
+      ...aboutPack.aboutRoutes,
+      ...pack.routes.slice(1)
+    ];
     const localizedShell = localizeHtmlOpeningTag(baseTemplate, pack);
     const localeOutDir = path.join(distDir, '_locales', localeCode);
 
-    for (const route of pack.routes) {
+    for (const route of allLocaleRoutes) {
       const canonicalUrl = route.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route.path}`;
       const { html, hydrationScript } = renderRoute(route.path, localeCode);
       const headBlock = buildSeoHeadBlock({
@@ -306,7 +329,9 @@ async function main() {
       }
     }
 
-    console.log(`  ✓ Prerendered [${localeCode}] (${pack.nativeName}) -> 6 routes + 404.html`);
+    console.log(
+      `  ✓ Prerendered [${localeCode}] (${pack.nativeName}) -> ${allLocaleRoutes.length} routes + 404.html`
+    );
   }
 
   // 2. Emit clean slug-free `sitemap.xml`, `robots.txt`, and IndexNow verification key

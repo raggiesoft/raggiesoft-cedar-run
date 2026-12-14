@@ -50,6 +50,7 @@ import {
   type LocaleCode
 } from './data/cedarRunI18nTypes';
 import { getCedarRunLocalePack } from './data/cedarRunI18nWorld';
+import { getCedarRunAboutPack, type SidebarJumpAnchor } from './data/cedarRunAboutI18n';
 
 export interface AppProps {
   /** Initial URL pathname passed during static build-time prerendering or client boot */
@@ -117,8 +118,24 @@ export function App(props: AppProps) {
     props.initialLocale || 'en-us'
   );
 
-  // `t()` memoizes the active `CedarRunLocalePack` for instantaneous reactive lookups:
+  // `t()` memoizes the active `CedarRunLocalePack` and `a()` memoizes the active
+  // `/about*`, Interior Sidebar & Episode 2 Crossroads pack for instantaneous lookups:
   const t = createMemo(() => getCedarRunLocalePack(localeCode()));
+  const a = createMemo(() => getCedarRunAboutPack(localeCode()));
+
+  // Combined 9-route registry (`/`, `/about`, `/about/characters`, `/about/locations`,
+  // `/triplets`, `/shelters`, `/crossroads`, `/sky-and-seasons`, `/songbook`):
+  const allRoutes = createMemo(() => [
+    t().routes[0],
+    ...a().aboutRoutes,
+    ...t().routes.slice(1)
+  ]);
+
+  // Top header links keep single-row balance on 1280px laptops while the sticky
+  // Interior Sidebar exposes 100% of all 9 destinations + `#section` jumps!
+  const headerRoutes = createMemo(() =>
+    allRoutes().filter((r) => r.path !== '/triplets')
+  );
 
   // 3. REACTIVE SKY MODE SIGNAL (`skyMode`: 'auto' | 'light' | 'dark'):
   const [skyMode, setSkyMode] = createSignal<SkyMode>('auto');
@@ -129,11 +146,11 @@ export function App(props: AppProps) {
   // 5. INTERACTIVE SONGBOOK TRACK TAB SIGNAL (`0`..`5` -> Tracks 01..06):
   const [activeSongIdx, setActiveSongIdx] = createSignal<number>(0);
 
-  // Check whether `currentPath()` matches one of our 6 canonical routes:
+  // Check whether `currentPath()` matches one of our 9 canonical routes:
   const isKnownRoute = createMemo(() => {
     const p = currentPath();
     if (p === '/404' || p === '/404.html') return false;
-    return t().routes.some((r) => r.path === p);
+    return allRoutes().some((r) => r.path === p);
   });
 
   // Whenever `localeCode()` or `currentPath()` changes in the browser, keep
@@ -145,7 +162,7 @@ export function App(props: AppProps) {
 
     syncDocumentHtmlLocaleAttributes(pack.code, pack.htmlLang, pack.suppressTranslate);
 
-    const matchedRoute = pack.routes.find((r) => r.path === path);
+    const matchedRoute = allRoutes().find((r) => r.path === path);
     document.title = matchedRoute ? matchedRoute.seoTitle : pack.notFoundSeoTitle;
 
     const skipEl = document.getElementById('cr-skip-link');
@@ -398,6 +415,179 @@ export function App(props: AppProps) {
     </div>
   );
 
+  // Reusable 3-Card Third Story Crossroads (October Winterization Craft) Grid rendered on `/crossroads`
+  const renderAutumnCraftsGrid = () => (
+    <div class="cr-grid-3">
+      <For each={a().autumnCrafts}>
+        {(craft) => (
+          <article class="cr-card">
+            <div>
+              <img
+                src={craft.imageUrl}
+                alt={craft.imageAlt}
+                width="1200"
+                height="675"
+                loading="lazy"
+              />
+              <div class="cr-card-body">
+                <span class="cr-kicker">{craft.badge}</span>
+                <h3>{craft.title}</h3>
+                <p>{craft.summary}</p>
+                <p>
+                  <strong>{a().autumnCraftBenefitLabel}</strong> {craft.preservedStores}
+                </p>
+              </div>
+            </div>
+            <div class="cr-card-footer">
+              <a href={craft.bookRouteUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
+                {a().autumnCraftReadBtn}
+              </a>
+            </div>
+          </article>
+        )}
+      </For>
+    </div>
+  );
+
+  /**
+   * Reusable Two-Column Interior Shell with Sticky Worldbuilding Sidebar.
+   * Rendered on all 8 interior pages (`/about`, `/about/characters`, `/about/locations`,
+   * `/triplets`, `/shelters`, `/crossroads`, `/sky-and-seasons`, `/songbook`).
+   */
+  const renderInteriorSidebar = (jumpAnchors: SidebarJumpAnchor[]) => (
+    <aside class="cr-sidebar" aria-label={a().sidebarAriaLabel}>
+      <Show when={jumpAnchors.length > 0}>
+        <div class="cr-sidebar-group">
+          <h2 class="cr-sidebar-heading">{a().sidebarOnThisPageHeading}</h2>
+          <ul class="cr-sidebar-list">
+            <For each={jumpAnchors}>
+              {(anchor) => (
+                <li>
+                  <a href={`#${anchor.id}`} class="cr-sidebar-anchor">
+                    {anchor.label}
+                  </a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+
+      <div class="cr-sidebar-group">
+        <h2 class="cr-sidebar-heading">{a().sidebarAboutGroupHeading}</h2>
+        <ul class="cr-sidebar-list">
+          <li>
+            <a
+              href="/"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/' ? 'page' : undefined}
+            >
+              {a().sidebarNavHome}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/about"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/about' ? 'page' : undefined}
+            >
+              {a().sidebarNavAbout}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/about/characters"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/about/characters' ? 'page' : undefined}
+            >
+              {a().sidebarNavCharacters}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/about/locations"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/about/locations' ? 'page' : undefined}
+            >
+              {a().sidebarNavLocations}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="cr-sidebar-group">
+        <h2 class="cr-sidebar-heading">{a().sidebarGuidesGroupHeading}</h2>
+        <ul class="cr-sidebar-list">
+          <li>
+            <a
+              href="/triplets"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/triplets' ? 'page' : undefined}
+            >
+              {a().sidebarNavTripletsPack}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/shelters"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/shelters' ? 'page' : undefined}
+            >
+              {a().sidebarNavShelters}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/crossroads"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/crossroads' ? 'page' : undefined}
+            >
+              {a().sidebarNavCrossroads}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/sky-and-seasons"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/sky-and-seasons' ? 'page' : undefined}
+            >
+              {a().sidebarNavSky}
+            </a>
+          </li>
+          <li>
+            <a
+              href="/songbook"
+              class="cr-sidebar-link"
+              aria-current={currentPath() === '/songbook' ? 'page' : undefined}
+            >
+              {a().sidebarNavSongbook}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="cr-sidebar-group">
+        <h2 class="cr-sidebar-heading">{a().sidebarReadGroupHeading}</h2>
+        <div style={{ display: 'flex', 'flex-direction': 'column', gap: '0.55rem' }}>
+          <a
+            href={`${BOOK_BASE}/e001/c001/p001`}
+            class="cr-btn cr-btn-primary"
+            style={{ width: '100%', 'font-size': '0.86rem', padding: '0.55rem 0.85rem' }}
+          >
+            {a().sidebarBtnEpisode1}
+          </a>
+          <a
+            href={`${BOOK_BASE}/e002/c001/p001`}
+            class="cr-btn"
+            style={{ width: '100%', 'font-size': '0.86rem', padding: '0.55rem 0.85rem' }}
+          >
+            {a().sidebarBtnEpisode2}
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+
   // Reusable Interactive 1975 Mountain-Folk Songbook Deck rendered on `/` and `/songbook`
   const renderSongbookDeck = () => (
     <div>
@@ -513,13 +703,18 @@ export function App(props: AppProps) {
           <div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true">
             <nav aria-label={t().sectionsNavAria}>
               <ul class="cr-nav-list">
-                <For each={t().routes}>
+                <For each={headerRoutes()}>
                   {(route) => (
                     <li>
                       <a
                         href={route.path}
                         class="cr-nav-link"
-                        aria-current={currentPath() === route.path ? 'page' : undefined}
+                        aria-current={
+                          currentPath() === route.path ||
+                          (route.path === '/about/characters' && currentPath() === '/triplets')
+                            ? 'page'
+                            : undefined
+                        }
                       >
                         {route.navLabel}
                       </a>
@@ -718,164 +913,442 @@ export function App(props: AppProps) {
           </Show>
 
           {/* ==============================================================
-           * ROUTE 2: THE TRIPLETS (`/triplets`)
+           * ROUTE 2: ABOUT CEDAR RUN (`/about`) — WITH INTERIOR SIDEBAR
+           * ============================================================== */}
+          <Show when={currentPath() === '/about'}>
+            <section class="cr-section">
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar([
+                  { id: a().aboutPremiseId, label: a().aboutPremiseAnchorLabel },
+                  { id: a().aboutSanctuaryId, label: a().aboutSanctuaryAnchorLabel },
+                  { id: a().aboutDiamondsId, label: a().aboutDiamondsAnchorLabel },
+                  { id: a().aboutTimelineId, label: a().aboutTimelineAnchorLabel }
+                ])}
+
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{a().aboutKicker}</span>
+                  <h1>{a().aboutHeading}</h1>
+                  <p class="cr-lead">{a().aboutLead}</p>
+
+                  <figure class="cr-media-frame" style={{ 'margin-block': '1.5rem 2.25rem' }}>
+                    <img
+                      src={a().aboutHeroImgUrl}
+                      alt={a().aboutHeroImgAlt}
+                      width="1200"
+                      height="675"
+                    />
+                    <figcaption class="cr-caption">{a().aboutHeroCaption}</figcaption>
+                  </figure>
+
+                  <div class="cr-dossier-stack">
+                    <article id={a().aboutPremiseId} class="cr-dossier-card">
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{a().aboutPremiseKicker}</span>
+                        <h2>{a().aboutPremiseHeading}</h2>
+                        <p>{a().aboutPremisePara1}</p>
+                        <p style={{ 'margin-bottom': '0' }}>{a().aboutPremisePara2}</p>
+                      </div>
+                    </article>
+
+                    <article id={a().aboutSanctuaryId} class="cr-dossier-card">
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{a().aboutSanctuaryKicker}</span>
+                        <h2>{a().aboutSanctuaryHeading}</h2>
+                        <p>{a().aboutSanctuaryPara1}</p>
+                        <p style={{ 'margin-bottom': '0' }}>{a().aboutSanctuaryPara2}</p>
+                      </div>
+                    </article>
+
+                    <article id={a().aboutDiamondsId} class="cr-dossier-card">
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{a().aboutDiamondsKicker}</span>
+                        <h2>{a().aboutDiamondsHeading}</h2>
+                        <p>{a().aboutDiamondsPara1}</p>
+                        <p style={{ 'margin-bottom': '0' }}>{a().aboutDiamondsPara2}</p>
+                      </div>
+                    </article>
+                  </div>
+
+                  <div id={a().aboutTimelineId} style={{ 'margin-block-start': '2.5rem', 'scroll-margin-top': '6rem' }}>
+                    <h2>{a().aboutTimelineHeading}</h2>
+                    <div class="cr-grid-2" style={{ 'margin-block-start': '1rem' }}>
+                      <For each={a().aboutEpisodes}>
+                        {(ep) => (
+                          <article class="cr-card">
+                            <div class="cr-card-body">
+                              <span class="cr-kicker">{ep.badge}</span>
+                              <h3>{ep.title}</h3>
+                              <p>
+                                <strong>{ep.dateSpan}</strong>
+                              </p>
+                              <p>{ep.summary}</p>
+                            </div>
+                            <div class="cr-card-footer">
+                              <a href={ep.ctaUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
+                                {ep.ctaLabel}
+                              </a>
+                            </div>
+                          </article>
+                        )}
+                      </For>
+                    </div>
+                  </div>
+
+                  <div style={{ 'margin-block-start': '2.5rem' }}>
+                    <h2>{a().aboutExploreCardsHeading}</h2>
+                    <div class="cr-grid-2" style={{ 'margin-block-start': '1rem' }}>
+                      <article class="cr-card">
+                        <div class="cr-card-body">
+                          <h3>{a().aboutCardCharactersTitle}</h3>
+                          <p>{a().aboutCardCharactersBody}</p>
+                        </div>
+                        <div class="cr-card-footer">
+                          <a href="/about/characters" class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
+                            {a().aboutCardCharactersCta}
+                          </a>
+                        </div>
+                      </article>
+
+                      <article class="cr-card">
+                        <div class="cr-card-body">
+                          <h3>{a().aboutCardLocationsTitle}</h3>
+                          <p>{a().aboutCardLocationsBody}</p>
+                        </div>
+                        <div class="cr-card-footer">
+                          <a href="/about/locations" class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
+                            {a().aboutCardLocationsCta}
+                          </a>
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </Show>
+
+          {/* ==============================================================
+           * ROUTE 3: CHARACTERS & PEBBLE (`/about/characters`) — WITH SIDEBAR
+           * ============================================================== */}
+          <Show when={currentPath() === '/about/characters'}>
+            <section class="cr-section">
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar(
+                  a().characterDossiers.map((c) => ({ id: c.id, label: c.name }))
+                )}
+
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{a().charactersKicker}</span>
+                  <h1>{a().charactersHeading}</h1>
+                  <p class="cr-lead">{a().charactersLead}</p>
+
+                  <div class="cr-dossier-stack">
+                    <For each={a().characterDossiers}>
+                      {(char) => (
+                        <article id={char.id} class="cr-dossier-card">
+                          <div class="cr-dossier-grid">
+                            <div class="cr-card-body">
+                              <span class="cr-kicker">{char.badge}</span>
+                              <h2>{char.name}</h2>
+                              <p>
+                                <strong>{char.role}</strong>
+                              </p>
+                              <p>{char.summary}</p>
+                              <p>
+                                <strong>{a().charactersBondLabel}</strong> {char.bondAndHabits}
+                              </p>
+                              <p style={{ 'margin-bottom': '0' }}>
+                                <strong>{char.signatureDetailLabel}</strong> {char.signatureDetail}
+                              </p>
+                            </div>
+                            <figure class="cr-dossier-media" style={{ margin: '0' }}>
+                              <img
+                                src={char.imageUrl}
+                                alt={char.imageAlt}
+                                width="1200"
+                                height="675"
+                                loading="lazy"
+                              />
+                              <figcaption class="cr-caption">{char.imageCaption}</figcaption>
+                            </figure>
+                          </div>
+                        </article>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </Show>
+
+          {/* ==============================================================
+           * ROUTE 4: VALLEY LOCATIONS (`/about/locations`) — WITH SIDEBAR
+           * ============================================================== */}
+          <Show when={currentPath() === '/about/locations'}>
+            <section class="cr-section">
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar(
+                  a().locationDossiers.map((loc) => ({ id: loc.id, label: loc.name }))
+                )}
+
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{a().locationsKicker}</span>
+                  <h1>{a().locationsHeading}</h1>
+                  <p class="cr-lead">{a().locationsLead}</p>
+
+                  <div class="cr-dossier-stack">
+                    <For each={a().locationDossiers}>
+                      {(loc) => (
+                        <article id={loc.id} class="cr-dossier-card">
+                          <div class="cr-dossier-grid">
+                            <div class="cr-card-body">
+                              <span class="cr-kicker">{loc.badge}</span>
+                              <h2>{loc.name}</h2>
+                              <p>
+                                <strong>{a().locationsTerrainLabel}</strong> {loc.elevationAndTerrain}
+                              </p>
+                              <p>{loc.summary}</p>
+                              <p style={{ 'margin-bottom': '0' }}>
+                                <strong>{loc.storySignificanceLabel}</strong> {loc.storySignificance}
+                              </p>
+                            </div>
+                            <figure class="cr-dossier-media" style={{ margin: '0' }}>
+                              <img
+                                src={loc.imageUrl}
+                                alt={loc.imageAlt}
+                                width="1200"
+                                height="675"
+                                loading="lazy"
+                              />
+                              <figcaption class="cr-caption">{loc.imageCaption}</figcaption>
+                            </figure>
+                          </div>
+                        </article>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </Show>
+
+          {/* ==============================================================
+           * ROUTE 5: THE TRIPLETS PACK GUIDE (`/triplets`) — WITH SIDEBAR
            * ============================================================== */}
           <Show when={currentPath() === '/triplets'}>
             <section class="cr-section">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().tripletsPageKicker}</span>
-                <h1>{t().tripletsPageHeading}</h1>
-                <p class="cr-lead">{t().tripletsPageLead}</p>
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar(
+                  t().triplets.map((tr) => ({ id: `pack-${tr.id}`, label: tr.name }))
+                )}
 
-                <figure class="cr-media-frame" style={{ 'margin-block': '1.5rem 2.25rem' }}>
-                  <img
-                    src={`${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_morning_creek_pool_folded_clothes_boulder.jpg`}
-                    alt={t().tripletsHeroAlt}
-                    width="1200"
-                    height="675"
-                  />
-                  <figcaption class="cr-caption">{t().tripletsHeroCaption}</figcaption>
-                </figure>
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{t().tripletsPageKicker}</span>
+                  <h1>{t().tripletsPageHeading}</h1>
+                  <p class="cr-lead">{t().tripletsPageLead}</p>
 
-                <div class="cr-grid-3">
-                  <For each={t().triplets}>
-                    {(triplet) => (
-                      <article class="cr-card">
-                        <div class="cr-card-body">
-                          <span class="cr-kicker">{triplet.birthNote}</span>
-                          <h2>{triplet.name}</h2>
-                          <p>
-                            <strong>{triplet.role}</strong>
-                          </p>
-                          <p>{triplet.bio}</p>
-                          <p>
-                            <strong>{t().tripletSpotLabel}</strong> {triplet.visualSignature}
-                          </p>
-                          <p>
-                            <strong>{t().tripletPackLabel}</strong> {triplet.carriedInPack}
-                          </p>
-                          <h3>{t().tripletSkillsHeading}</h3>
-                          <ul>
-                            <For each={triplet.wildernessSkills}>{(skill) => <li>{skill}</li>}</For>
-                          </ul>
-                        </div>
-                        <div class="cr-card-footer">
-                          <strong>{t().tripletHarmonyLabel}</strong> {triplet.musicalVoice}
-                        </div>
-                      </article>
-                    )}
-                  </For>
+                  <figure class="cr-media-frame" style={{ 'margin-block': '1.5rem 2.25rem' }}>
+                    <img
+                      src={`${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_morning_creek_pool_folded_clothes_boulder.jpg`}
+                      alt={t().tripletsHeroAlt}
+                      width="1200"
+                      height="675"
+                    />
+                    <figcaption class="cr-caption">{t().tripletsHeroCaption}</figcaption>
+                  </figure>
+
+                  <div class="cr-grid-3">
+                    <For each={t().triplets}>
+                      {(triplet) => (
+                        <article id={`pack-${triplet.id}`} class="cr-card" style={{ 'scroll-margin-top': '6rem' }}>
+                          <div class="cr-card-body">
+                            <span class="cr-kicker">{triplet.birthNote}</span>
+                            <h2>{triplet.name}</h2>
+                            <p>
+                              <strong>{triplet.role}</strong>
+                            </p>
+                            <p>{triplet.bio}</p>
+                            <p>
+                              <strong>{t().tripletSpotLabel}</strong> {triplet.visualSignature}
+                            </p>
+                            <p>
+                              <strong>{t().tripletPackLabel}</strong> {triplet.carriedInPack}
+                            </p>
+                            <h3>{t().tripletSkillsHeading}</h3>
+                            <ul>
+                              <For each={triplet.wildernessSkills}>{(skill) => <li>{skill}</li>}</For>
+                            </ul>
+                          </div>
+                          <div class="cr-card-footer">
+                            <strong>{t().tripletHarmonyLabel}</strong> {triplet.musicalVoice}
+                          </div>
+                        </article>
+                      )}
+                    </For>
+                  </div>
                 </div>
               </div>
             </section>
           </Show>
 
           {/* ==============================================================
-           * ROUTE 3: SHELTER & FORAGE (`/shelters`)
+           * ROUTE 6: SHELTER & FORAGE (`/shelters`) — WITH SIDEBAR
            * ============================================================== */}
           <Show when={currentPath() === '/shelters'}>
             <section class="cr-section">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().sheltersPageKicker}</span>
-                <h1>{t().sheltersPageHeading}</h1>
-                <p class="cr-lead">{t().sheltersPageLead}</p>
-                {renderShelterExplorer()}
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar([])}
+
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{t().sheltersPageKicker}</span>
+                  <h1>{t().sheltersPageHeading}</h1>
+                  <p class="cr-lead">{t().sheltersPageLead}</p>
+                  {renderShelterExplorer()}
+                </div>
               </div>
             </section>
           </Show>
 
           {/* ==============================================================
-           * ROUTE 4: STORY CROSSROADS (`/crossroads`)
+           * ROUTE 7: STORY CROSSROADS (`/crossroads`) — 3 DIAMONDS & SIDEBAR
            * ============================================================== */}
           <Show when={currentPath() === '/crossroads'}>
             <section class="cr-section">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().crossroadsPageKicker}</span>
-                <h1>{t().crossroadsPageHeading}</h1>
-                <p class="cr-lead">{t().crossroadsPageLead}</p>
-                <div style={{ 'margin-block': '1.5rem 2rem' }}>
-                  <a href={`${BOOK_BASE}/e001/c002/p001`} class="cr-btn cr-btn-primary">
-                    {t().crossroadsDecisionBtn}
-                  </a>
-                </div>
-                {renderCrossroadsGrid()}
-              </div>
-            </section>
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar([
+                  { id: 'june-footholds', label: t().crossroadsPageHeading },
+                  { id: 'august-crossroads-heading', label: t().augustCrossroadsHeading },
+                  { id: 'october-crossroads-heading', label: a().autumnCrossroadsHeading }
+                ])}
 
-            <section class="cr-section" aria-labelledby="august-crossroads-heading">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().augustCrossroadsKicker}</span>
-                <h2 id="august-crossroads-heading">{t().augustCrossroadsHeading}</h2>
-                <p class="cr-lead">{t().augustCrossroadsLead}</p>
-                <div style={{ 'margin-block': '1.5rem 2rem' }}>
-                  <a href={`${BOOK_BASE}/e001/c006/p001`} class="cr-btn cr-btn-primary">
-                    {t().augustDecisionBtn}
-                  </a>
+                <div class="cr-interior-main">
+                  <div id="june-footholds" style={{ 'scroll-margin-top': '6rem' }}>
+                    <span class="cr-kicker">{t().crossroadsPageKicker}</span>
+                    <h1>{t().crossroadsPageHeading}</h1>
+                    <p class="cr-lead">{t().crossroadsPageLead}</p>
+                    <div style={{ 'margin-block': '1.5rem 2rem' }}>
+                      <a href={`${BOOK_BASE}/e001/c002/p001`} class="cr-btn cr-btn-primary">
+                        {t().crossroadsDecisionBtn}
+                      </a>
+                    </div>
+                    {renderCrossroadsGrid()}
+                  </div>
+
+                  <div
+                    id="august-crossroads-heading"
+                    style={{
+                      'margin-block-start': '3rem',
+                      'padding-block-start': '2.5rem',
+                      'border-block-start': '1px solid var(--cr-border)',
+                      'scroll-margin-top': '6rem'
+                    }}
+                  >
+                    <span class="cr-kicker">{t().augustCrossroadsKicker}</span>
+                    <h2>{t().augustCrossroadsHeading}</h2>
+                    <p class="cr-lead">{t().augustCrossroadsLead}</p>
+                    <div style={{ 'margin-block': '1.5rem 2rem' }}>
+                      <a href={`${BOOK_BASE}/e001/c006/p001`} class="cr-btn cr-btn-primary">
+                        {t().augustDecisionBtn}
+                      </a>
+                    </div>
+                    {renderAugustCraftsGrid()}
+                  </div>
+
+                  <div
+                    id="october-crossroads-heading"
+                    style={{
+                      'margin-block-start': '3rem',
+                      'padding-block-start': '2.5rem',
+                      'border-block-start': '1px solid var(--cr-border)',
+                      'scroll-margin-top': '6rem'
+                    }}
+                  >
+                    <span class="cr-kicker">{a().autumnCrossroadsKicker}</span>
+                    <h2>{a().autumnCrossroadsHeading}</h2>
+                    <p class="cr-lead">{a().autumnCrossroadsLead}</p>
+                    <div style={{ 'margin-block': '1.5rem 2rem' }}>
+                      <a href={`${BOOK_BASE}/e002/c002/p001`} class="cr-btn cr-btn-primary">
+                        {a().autumnDecisionBtn}
+                      </a>
+                    </div>
+                    {renderAutumnCraftsGrid()}
+                  </div>
                 </div>
-                {renderAugustCraftsGrid()}
               </div>
             </section>
           </Show>
 
           {/* ==============================================================
-           * ROUTE 5: RAIN, SNOW & MILKY WAY NIGHTS (`/sky-and-seasons`)
+           * ROUTE 8: RAIN, SNOW & MILKY WAY NIGHTS (`/sky-and-seasons`)
            * ============================================================== */}
           <Show when={currentPath() === '/sky-and-seasons'}>
             <section class="cr-section">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().skyPageKicker}</span>
-                <h1>{t().skyPageHeading}</h1>
-                <p class="cr-lead">{t().skyPageLead}</p>
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar([
+                  { id: 'sky-rain', label: t().skyCard1Title },
+                  { id: 'sky-snow', label: t().skyCard2Title },
+                  { id: 'sky-stars', label: t().skyCard3Title }
+                ])}
 
-                <figure class="cr-media-frame" style={{ 'margin-block': '1.5rem 2.25rem' }}>
-                  <img
-                    src={`${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_milky_way_starry_sky.jpg`}
-                    alt={t().homeSkyImgAlt}
-                    width="1200"
-                    height="675"
-                  />
-                  <figcaption class="cr-caption">{t().skyPageCaption}</figcaption>
-                </figure>
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{t().skyPageKicker}</span>
+                  <h1>{t().skyPageHeading}</h1>
+                  <p class="cr-lead">{t().skyPageLead}</p>
 
-                <div class="cr-grid-3">
-                  <article class="cr-card">
-                    <div class="cr-card-body">
-                      <span class="cr-kicker">{t().skyCard1Kicker}</span>
-                      <h2>{t().skyCard1Title}</h2>
-                      <p>{t().skyCard1Body}</p>
-                    </div>
-                  </article>
+                  <figure class="cr-media-frame" style={{ 'margin-block': '1.5rem 2.25rem' }}>
+                    <img
+                      src={`${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/e001/jun_2000_cedar_run_milky_way_starry_sky.jpg`}
+                      alt={t().homeSkyImgAlt}
+                      width="1200"
+                      height="675"
+                    />
+                    <figcaption class="cr-caption">{t().skyPageCaption}</figcaption>
+                  </figure>
 
-                  <article class="cr-card">
-                    <div class="cr-card-body">
-                      <span class="cr-kicker">{t().skyCard2Kicker}</span>
-                      <h2>{t().skyCard2Title}</h2>
-                      <p>{t().skyCard2Body}</p>
-                    </div>
-                  </article>
+                  <div class="cr-grid-3">
+                    <article id="sky-rain" class="cr-card" style={{ 'scroll-margin-top': '6rem' }}>
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{t().skyCard1Kicker}</span>
+                        <h2>{t().skyCard1Title}</h2>
+                        <p>{t().skyCard1Body}</p>
+                      </div>
+                    </article>
 
-                  <article class="cr-card">
-                    <div class="cr-card-body">
-                      <span class="cr-kicker">{t().skyCard3Kicker}</span>
-                      <h2>{t().skyCard3Title}</h2>
-                      <p>{t().skyCard3Body}</p>
-                    </div>
-                  </article>
+                    <article id="sky-snow" class="cr-card" style={{ 'scroll-margin-top': '6rem' }}>
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{t().skyCard2Kicker}</span>
+                        <h2>{t().skyCard2Title}</h2>
+                        <p>{t().skyCard2Body}</p>
+                      </div>
+                    </article>
+
+                    <article id="sky-stars" class="cr-card" style={{ 'scroll-margin-top': '6rem' }}>
+                      <div class="cr-card-body">
+                        <span class="cr-kicker">{t().skyCard3Kicker}</span>
+                        <h2>{t().skyCard3Title}</h2>
+                        <p>{t().skyCard3Body}</p>
+                      </div>
+                    </article>
+                  </div>
                 </div>
               </div>
             </section>
           </Show>
 
           {/* ==============================================================
-           * ROUTE 6: 1975 SONGBOOK (`/songbook`)
+           * ROUTE 9: 1975 SONGBOOK (`/songbook`) — WITH SIDEBAR
            * ============================================================== */}
           <Show when={currentPath() === '/songbook'}>
             <section class="cr-section">
-              <div class="cr-container">
-                <span class="cr-kicker">{t().songbookPageKicker}</span>
-                <h1>{t().songbookPageHeading}</h1>
-                <p class="cr-lead">{t().songbookPageLead}</p>
-                {renderSongbookDeck()}
+              <div class="cr-container cr-interior-shell">
+                {renderInteriorSidebar([])}
+
+                <div class="cr-interior-main">
+                  <span class="cr-kicker">{t().songbookPageKicker}</span>
+                  <h1>{t().songbookPageHeading}</h1>
+                  <p class="cr-lead">{t().songbookPageLead}</p>
+                  {renderSongbookDeck()}
+                </div>
               </div>
             </section>
           </Show>

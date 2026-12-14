@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  ============================================================================
+  index.html — Master HTML5 Document Shell for Cedar Run (cedarrun.raggiesoft.com)
+  ============================================================================
+  PLAIN-ENGLISH OVERVIEW (100-LEVEL WEB, MULTILINGUAL & ACCESSIBILITY GUIDE):
+    What is this file?
+      This is the root HTML5 skeleton used by Vite during development (`npm run dev`)
+      and populated by `scripts/prerender.mjs` at build time (`npm run build`) for
+      every static route across all 9 languages of `https://cedarrun.raggiesoft.com`.
+
+    How Zero-Flash Day/Night Theming & 9-Language Slug-Free Sync Work:
+      1. `<meta name="color-scheme" content="light dark">` tells the browser BEFORE
+         downloading CSS that this site natively supports both Daylight (`light`) and
+         Starlit Forest Night (`dark`) color schemes—adapting scrollbars with zero flash.
+      2. The synchronous pre-paint `<script>` in `<head>` restores any saved forest
+         sky mode AND mirrors `?lang=<code>` into the shared `.raggiesoft.com`
+         `rs_valdaura_locale` cookie while stripping `?lang=` cleanly via
+         `history.replaceState` so public URLs stay 100% clean and slug-free!
+      3. During `scripts/prerender.mjs`, `lang`, `translate`, `class`, and
+         `data-site-locale` attributes on `<html lang="en-CA" data-site-locale="en-ca" data-forest-mode="auto">` (plus `<meta name="google"
+         content="notranslate">` when `x-valdauran` is active) are stamped into
+         `dist/_locales/<code>/` so Nginx serves pre-localized HTML immediately!
+  ============================================================================
+-->
+<html lang="en-US" data-site-locale="en-us" data-forest-mode="auto">
+  <head>
+    <!-- Google Analytics 4 (GA4) Telemetry Integration (G-P9RG9JVYB6) + Social Click-ID Attribution -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P9RG9JVYB6"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Map social click parameters to campaign attribution & clean noisy query params, including temporary ?lang=
+      (function () {
+        var cfg = {};
+        var socialEvt = null;
+        var validLocales = {
+          'en-us': 'en-US',
+          'x-valdauran': 'x-valdauran',
+          'fr-ca': 'fr-CA',
+          'en-gb': 'en-GB',
+          'en-ca': 'en-CA',
+          'de': 'de-DE',
+          'fr': 'fr-FR',
+          'cs': 'cs-CZ',
+          'la': 'la'
+        };
+        try {
+          var u = new URL(window.location.href);
+          var sp = u.searchParams;
+          var qLang = (sp.get('lang') || sp.get('locale') || '').toLowerCase();
+          if (qLang && validLocales[qLang]) {
+            try { localStorage.setItem('rs_valdaura_locale', qLang); } catch (eLs) {}
+            try {
+              var host = (window.location.hostname || '').toLowerCase();
+              var domAttr = (host === 'raggiesoft.com' || /\.raggiesoft\.com$/.test(host)) ? '; Domain=.raggiesoft.com' : '';
+              var secAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'rs_valdaura_locale=' + encodeURIComponent(qLang) + domAttr + '; Path=/; Max-Age=31536000; SameSite=Lax' + secAttr;
+            } catch (eCk) {}
+            document.documentElement.setAttribute('lang', validLocales[qLang]);
+            document.documentElement.setAttribute('data-site-locale', qLang);
+            if (qLang === 'x-valdauran') {
+              document.documentElement.setAttribute('translate', 'no');
+              document.documentElement.classList.add('notranslate');
+            }
+          }
+          var ref = (document.referrer || '').toLowerCase();
+          var fbSrc = ref.indexOf('instagram.com') !== -1 ? 'instagram' : (ref.indexOf('threads.net') !== -1 ? 'threads' : 'facebook');
+          var clickMap = [['fbclid', fbSrc, 'social'], ['mibextid', 'facebook', 'social'], ['sfnsn', 'facebook', 'social'], ['fb_source', 'facebook', 'social'], ['fb_ref', 'facebook', 'social'], ['igshid', 'instagram', 'social'], ['igsh', 'instagram', 'social'], ['ttclid', 'tiktok', 'social'], ['li_fat_id', 'linkedin', 'social'], ['twclid', 'x', 'social'], ['rdt_cid', 'reddit', 'social'], ['msclkid', 'bing', 'cpc']];
+          for (var i = 0; i < clickMap.length; i++) {
+            if (sp.has(clickMap[i][0])) {
+              if (!sp.has('utm_source')) cfg.campaign_source = clickMap[i][1];
+              if (!sp.has('utm_medium')) cfg.campaign_medium = clickMap[i][2];
+              if (!sp.has('utm_campaign')) cfg.campaign_name = clickMap[i][1] + '_share';
+              socialEvt = { social_network: clickMap[i][1], click_id_param: clickMap[i][0], landing_path: u.pathname || '/' };
+              break;
+            }
+          }
+          var noiseKeys = ['lang', 'locale', 'fbclid', 'mibextid', 'sfnsn', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref', 'igshid', 'igsh', 'ttclid', 'li_fat_id', 'twclid', 'rdt_cid', 'msclkid'];
+          var stripped = false;
+          for (var j = 0; j < noiseKeys.length; j++) { if (sp.has(noiseKeys[j])) { sp.delete(noiseKeys[j]); stripped = true; } }
+          if (stripped) {
+            var cleanQuery = sp.toString();
+            var cleanRel = u.pathname + (cleanQuery ? '?' + cleanQuery : '') + u.hash;
+            cfg.page_location = u.origin + cleanRel;
+            var cleanBar = function () { try { if (window.history && typeof window.history.replaceState === 'function') window.history.replaceState(window.history.state, '', cleanRel); } catch (e2) {} };
+            if (document.readyState === 'complete') cleanBar(); else window.addEventListener('load', cleanBar, { once: true });
+          }
+        } catch (e) {}
+        gtag('config', 'G-P9RG9JVYB6', cfg);
+        if (socialEvt) gtag('event', 'social_click_arrival', socialEvt);
+      })();
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declare native support for both Daylight Forest and Starlit Night color schemes -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06110c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Synchronous Pre-Paint Forest Sky Mode Restorer -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cedarrun_sky_mode');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-forest-mode', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>About Cedar Run | Wilderness Story Crossroads Novel</title>
+    <meta name="description" content="Discover the story behind Cedar Run: three inseparable triplets, a wild woodrat named Pebble, and 27 homestead combinations in Northeast Washington." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://cedarrun.raggiesoft.com/about" />
+    <link rel="icon" type="image/svg+xml" href="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:site_name" content="Cedar Run — RaggieSoft Story Crossroads" />
+    <meta property="og:logo" content="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-logo-3way-512.png" />
+    <meta property="og:title" content="About Cedar Run | Wilderness Story Crossroads Novel" />
+    <meta property="og:description" content="Discover the story behind Cedar Run: three inseparable triplets, a wild woodrat named Pebble, and 27 homestead combinations in Northeast Washington." />
+    <meta property="og:url" content="https://cedarrun.raggiesoft.com/about" />
+    <meta property="og:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg" />
+    <meta property="og:image:secure_url" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="About Cedar Run | Wilderness Story Crossroads Novel" />
+    <meta name="twitter:description" content="Discover the story behind Cedar Run: three inseparable triplets, a wild woodrat named Pebble, and 27 homestead combinations in Northeast Washington." />
+    <meta name="twitter:image" content="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg" />
+    <meta name="twitter:image:alt" content="Cedar Run — Luke, Tessa, and Sadie Bridger in Colville National Forest" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cedarrun.raggiesoft.com/#website","url":"https://cedarrun.raggiesoft.com/","name":"Cedar Run — RaggieSoft Story Crossroads World","description":"Discover the story behind Cedar Run: three inseparable triplets, a wild woodrat named Pebble, and 27 homestead combinations in Northeast Washington.","inLanguage":"en-CA","creator":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"publisher":{"@type":"Organization","name":"RaggieSoft","url":"https://raggiesoft.com"}},{"@type":"Book","@id":"https://books.raggiesoft.com/cedar-run#book","name":"Cedar Run","url":"https://books.raggiesoft.com/cedar-run","author":{"@type":"Person","name":"Michael P. Ragsdale","url":"https://michaelpragsdale.com"},"genre":["Interactive Fiction","Wilderness Survival","Contemporary Literary Fiction"],"inLanguage":"en-US","license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script>
+
+    <!-- Shared RaggieSoft Ecosystem Navigation & 9-Language Selector Stylesheet -->
+    <link rel="stylesheet" href="https://assets.raggiesoft.com/common/css/raggiesoft-network.css?v=20261214b" />
+    <script>window._$HY||(e=>{let t=e=>e&&e.hasAttribute&&(e.hasAttribute("data-hk")?e:t(e.host&&e.host.nodeType?e.host:e.parentNode));["click", "input"].forEach((o=>document.addEventListener(o,(o=>{if(!e.events)return;let s=t(o.composedPath&&o.composedPath()[0]||o.target);s&&!e.completed.has(s)&&e.events.push([s,o])}))))})(_$HY={events:[],completed:new WeakSet,r:{},fe(){}});</script><!--xs-->
+    <script type="module" crossorigin src="/assets/index-CBxAB8i9.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cird_k8N.css">
+  </head>
+  <body>
+    <!-- Accessible Skip Link: First keyboard Tab stop jumps straight past navbars to main content -->
+    <a href="#main-content" class="cr-skip-link" id="cr-skip-link">Skip to main forest guide</a>
+
+    <!-- Global RaggieSoft Ecosystem Network Bar (Upgraded progressively with 9-language selector by raggiesoft-network.js) -->
+    <nav class="rs-network-bar" aria-label="RaggieSoft Ecosystem Network">
+      <div class="rs-network-bar-inner">
+        <span class="rs-network-label">✦ RaggieSoft Network:</span>
+        <ul class="rs-network-links">
+          <li><a href="https://raggiesoft.com">🌐 Hub</a></li>
+          <li><a href="https://books.raggiesoft.com/cedar-run">📚 Read Cedar Run</a></li>
+          <li><a href="https://cedarrun.raggiesoft.com" aria-current="page" class="is-active">🌲 Cedar Run World</a></li>
+          <li><a href="https://music.raggiesoft.com">🎧 The Listening Room</a></li>
+          <li><a href="https://lore.raggiesoft.com">🧭 Lore</a></li>
+          <li><a href="https://backstage.raggiesoft.com">🎬 Backstage</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- SolidJS Pre-Rendered Application Root (Includes localized skip link, header, main, and footer) -->
+    <div id="app"><div data-hk="00"><header class="cr-site-header"><div class="cr-container cr-header-inner"><a href="/" class="cr-brand" aria-label="Cedar Run Wilderness Launchpad — Home"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/logos/story-crossroads-seal-3way.svg" alt="RaggieSoft Story Crossroads three-way signpost emblem" width="40" height="40" class="cr-brand-emblem"><span><span class="cr-brand-title">Cedar Run</span><span class="cr-brand-sub">Colville Wilderness • Story Crossroads</span></span></a><button type="button" class="rs-mobile-header-toggle" data-rs-mobile-toggle data-open-label="Open menu" data-close-label="Close menu" aria-expanded="false" aria-controls="header-navigation-panel" aria-label="Open menu"><svg class="rs-icon-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg><svg class="rs-icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button><div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true"><nav aria-label="Cedar Run sections"><ul class="cr-nav-list"><li data-hk="010"><a href="/" class="cr-nav-link">Forest Camp</a></li><li data-hk="011"><a href="/about" class="cr-nav-link" aria-current="page">About</a></li><li data-hk="012"><a href="/about/characters" class="cr-nav-link">Characters</a></li><li data-hk="013"><a href="/about/locations" class="cr-nav-link">Locations</a></li><li data-hk="014"><a href="/shelters" class="cr-nav-link">Shelter &amp; Forage</a></li><li data-hk="015"><a href="/crossroads" class="cr-nav-link">Story Crossroads</a></li><li data-hk="016"><a href="/sky-and-seasons" class="cr-nav-link">Rain &amp; Night Sky</a></li><li data-hk="017"><a href="/songbook" class="cr-nav-link">1975 Songbook</a></li></ul></nav><div class="cr-sky-switcher" role="group" aria-label="Forest sky lighting mode"><button type="button" class="cr-sky-btn" aria-pressed="true">Auto</button><button type="button" class="cr-sky-btn" aria-pressed="false">☀️ Daylight</button><button type="button" class="cr-sky-btn" aria-pressed="false">🌌 Night Sky</button></div></div></div></header><main id="main-content" tabindex="-1"><section data-hk="0210" class="cr-section"><div class="cr-container cr-interior-shell"><!--$--><aside data-hk="0211" class="cr-sidebar" aria-label="Cedar Run World Guide Navigation"><!--$--><div data-hk="02120" class="cr-sidebar-group"><h2 class="cr-sidebar-heading">On This Page</h2><ul class="cr-sidebar-list"><li data-hk="021210"><a href="#story-premise" class="cr-sidebar-anchor">The Back-Fence Departure</a></li><li data-hk="021211"><a href="#untouched-sanctuary" class="cr-sidebar-anchor">Pure Wilderness Sanctuary &amp; Pebble</a></li><li data-hk="021212"><a href="#three-diamonds" class="cr-sidebar-anchor">27 Homestead Combinations</a></li><li data-hk="021213"><a href="#episodes-timeline" class="cr-sidebar-anchor">Episodes 1 &amp; 2 Timeline</a></li></ul></div><!--/--><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">About the Story</h2><ul class="cr-sidebar-list"><li><a href="/" class="cr-sidebar-link">Forest Camp Home</a></li><li><a href="/about" class="cr-sidebar-link" aria-current="page">About Cedar Run</a></li><li><a href="/about/characters" class="cr-sidebar-link">Characters &amp; Pebble</a></li><li><a href="/about/locations" class="cr-sidebar-link">Valley Locations</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Interactive Field Guides</h2><ul class="cr-sidebar-list"><li><a href="/triplets" class="cr-sidebar-link">Pack &amp; Gear Inventory</a></li><li><a href="/shelters" class="cr-sidebar-link">4-Stage Shelter Builder</a></li><li><a href="/crossroads" class="cr-sidebar-link">3 Story Crossroads (27 Routes)</a></li><li><a href="/sky-and-seasons" class="cr-sidebar-link">Rain, Snow &amp; Milky Way</a></li><li><a href="/songbook" class="cr-sidebar-link">1975 Acoustic Songbook</a></li></ul></div><div class="cr-sidebar-group"><h2 class="cr-sidebar-heading">Read in Book Reader</h2><div style="display:flex;flex-direction:column;gap:0.55rem"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary" style="width:100%;font-size:0.86rem;padding:0.55rem 0.85rem">Read Episode 1 (June 2000)</a><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn" style="width:100%;font-size:0.86rem;padding:0.55rem 0.85rem">Read Episode 2 (Autumn &amp; Snow)</a></div></div></aside><!--/--><div class="cr-interior-main"><span class="cr-kicker">About the Interactive Novel • RaggieSoft Story Crossroads</span><h1>Six Hands, One Roof, and a Forest That Took Them In Whole</h1><p class="cr-lead">Cedar Run is RaggieSoft’s original wilderness Story Crossroads novel—chronicling eighteen-year-old triplets Luke, Tessa, and Sadie Bridger from the afternoon they step past their back boundary fence into Colville National Forest through summer storms, golden autumn larches, and November’s first hushed snowfall.</p><figure class="cr-media-frame" style="margin-block:1.5rem 2.25rem"><img src="https://assets.raggiesoft.com/raggiesoft-books/images/scenes/cedar-run/e002/nov_2000_first_snow_porch_harmony_pebble_flannel_collar.jpg" alt="On a quiet snowy November morning on their dry covered cedar porch above unfrozen Cedar Run, Tessa, Luke, and Sadie Bridger sing with Grandpa Owen’s acoustic guitar while Pebble peeks her velvety chinchilla ears out of Luke’s olive flannel collar." width="1200" height="675"><figcaption class="cr-caption">Day 145 past the back fence: eight inches of quiet November powder, steaming rosehip tea, and Pebble keeping watch from inside Luke’s warm flannel collar.</figcaption></figure><div class="cr-dossier-stack"><article id="story-premise" class="cr-dossier-card"><div class="cr-card-body"><span class="cr-kicker">June 20, 2000 • Turning Eighteen Together</span><h2>Why Luke, Tessa, and Sadie Never Walked Down the Driveway</h2><p>All their lives, fraternal brother Luke Bridger and his identical twin sisters Tessa and Sadie genuinely preferred doing everything as one three-person team—working summers in Grandpa Owen Sawyer’s carpentry shop, studying, and harmonizing around his 1974 acoustic guitar. And all their lives, their parents shouted at them to act like ordinary siblings, split up, and go separate ways.</p><p style="margin-bottom:0">Thrown out on their eighteenth birthday for refusing to separate, they do not walk toward the highway. Instead, they shoulder three canvas packs, Grandpa Owen’s waxed-canvas tool roll, his guitar, and four hundred and twelve saved dollars, step through the rusted barbed wire behind their woodshed into Colville National Forest just to clear their heads—and discover that one unbroken night without shouting feels like paradise.</p></div></article><article id="untouched-sanctuary" class="cr-dossier-card"><div class="cr-card-body"><span class="cr-kicker">Zero Outside Intrusions • Cozy Ingenuity</span><h2>An Untouched Forest World—Plus One Four-Ounce Landlord</h2><p>Across its entire first two episodes (June through November 2000), Cedar Run unfolds as an unhurried, deeply tactile wilderness sanctuary—zero outside humans, zero large predator scares, and every single dollar of their birthday cash still zipped untouched inside Sadie’s waterproof map pouch while six capable hands solve shelter, food, pottery, soap, and winter warmth from scratch.</p><p style="margin-bottom:0">During July’s massive forty-hour flooding rainstorm, one permanent neighbor moves in: Pebble, a wild young female bushy-tailed woodrat with soft chinchilla fur, rounded velvety ears, white paws, and a squirrel-fluffy tail. Free to roam the pines whenever she pleases, Pebble claims the warm chimney rafters—and her three quiet, guitar-playing pet humans—as her rightful domain.</p></div></article><article id="three-diamonds" class="cr-dossier-card"><div class="cr-card-body"><span class="cr-kicker">Diamond Story Crossroads Architecture</span><h2>Three Signposts That Diverge, Rejoin, and Remember Every Choice</h2><p>Unlike old branching books with trick trapdoors or dead ends, every option in Cedar Run is a complete, coequal story. When branches rejoin ahead of major seasonal milestones—July’s forty-hour canyon flood, September’s first cool breath, and late October’s marching snowline—every chapter remembers the exact shelter and homestead crafts you built earlier.</p><p style="margin-bottom:0">Choosing your June shelter foothold (3 routes), your August preservation craft (3 routes), and your October winterization project (3 routes) creates twenty-seven distinct, seamless homestead combinations—all playable free on the web or offline in RaggieSoft Book Reader.</p></div></article></div><div id="episodes-timeline" style="margin-block-start:2.5rem;scroll-margin-top:6rem"><h2>Current Story Episodes (June – November 2000)</h2><div class="cr-grid-2" style="margin-block-start:1rem"><article data-hk="02130" class="cr-card"><div class="cr-card-body"><span class="cr-kicker">Episode 1 • Summer 2000 (Days 1–75)</span><h3>Episode 1: Past the Back Fence</h3><p><strong>June 20 – September 3, 2000</strong></p><p>Rejecting a low waterside cove on sound canyon-drainage instinct, building their first permanent shelter, surviving forty hours of torrential July floodwater that buries that low cove twelve feet deep, welcoming Pebble after she swaps a fir-cone scale for Tessa’s white quartz pebble, and crafting August winter stores.</p></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/e001/c001/p001" class="cr-btn cr-btn-primary" style="width:100%">Start Episode 1</a></div></article><article data-hk="02131" class="cr-card"><div class="cr-card-body"><span class="cr-kicker">Episode 2 • Autumn &amp; First Snow (Days 91–145)</span><h3>Episode 2: Before First Snow</h3><p><strong>September 19 – November 12, 2000</strong></p><p>Following Pebble’s morning trading-saucer hazelnuts to a hidden south-draw thicket after the first twenty-seven-degree frost, packing a six-inch double front wall with honey-gold tamarack needles, crafting deep-cold winter gear or a hot-stone cedar steam washhouse, and singing into eight inches of hushed November powder.</p></div><div class="cr-card-footer"><a href="https://books.raggiesoft.com/cedar-run/e002/c001/p001" class="cr-btn cr-btn-primary" style="width:100%">Start Episode 2</a></div></article></div></div><div style="margin-block-start:2.5rem"><h2>Continue Exploring the World Guide</h2><div class="cr-grid-2" style="margin-block-start:1rem"><article class="cr-card"><div class="cr-card-body"><h3>Characters &amp; Pebble</h3><p>Read full profiles for Luke, Tessa, and Sadie Bridger, their self-appointed bushy-tailed woodrat landlord Pebble, and Grandpa Owen Sawyer’s lasting legacy.</p></div><div class="cr-card-footer"><a href="/about/characters" class="cr-btn cr-btn-primary" style="width:100%">Meet the Characters</a></div></article><article class="cr-card"><div class="cr-card-body"><h3>Cedar Run Valley Locations</h3><p>Tour the non-volcanic granite landmarks of Colville National Forest—from the 35-foot cedar terrace and flood-scoured plunge pool to Pebble’s sunny hazelnut draw.</p></div><div class="cr-card-footer"><a href="/about/locations" class="cr-btn cr-btn-primary" style="width:100%">Explore the Valley</a></div></article></div></div></div></div></section><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--><!--!$--></main><footer class="cr-footer"><div class="cr-container"><div class="cr-grid-2"><div><h2 style="font-size:1.15rem">Cedar Run • A RaggieSoft Story Crossroads World</h2><p>Written, produced, and published by Michael P. Ragsdale across RaggieSoft Story Crossroads, Ocean View Archives, and Engine Room Records.</p><ul class="cr-pill-list"><li><a href="https://books.raggiesoft.com/cedar-run" class="cr-pill">📚 Read on Book Reader</a></li><li><a href="https://music.raggiesoft.com" class="cr-pill">🎧 Stream in The Listening Room</a></li><li><a href="https://lore.raggiesoft.com" class="cr-pill">🧭 Universal Lore Archive</a></li><li><a href="https://backstage.raggiesoft.com" class="cr-pill">🎬 RaggieSoft Backstage</a></li></ul></div><div><p><strong>Open Licensing:</strong> <!--$-->Application source code is licensed under the <!--/--><a href="https://opensource.org/licenses/MIT">MIT License</a><!--$-->. Narrative chapters, characters, artwork, and lyrics are licensed under <!--/--><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><!--$--> (with commercial licensing inquiries via <!--/--><a href="https://raggiesoft.com/raggiesoft-media/licensing/commercial">RaggieSoft Media</a><!--$-->).<!--/--></p><p style="margin-top:0.6rem;font-size:0.88rem"><strong>RaggieSoft Governance:</strong> <a href="https://raggiesoft.com/about/privacy">Privacy Policy</a> &bull; <a href="https://raggiesoft.com/about/terms">Terms of Service</a> &bull; <a href="https://raggiesoft.com/about/ai-disclaimer">AI &amp; Creative Process | RaggieSoft Governance</a></p></div></div><div class="cr-disclaimer-box" role="note" aria-label="Fictitious entities disclaimer"><strong>Fictitious Persons &amp; Entities Disclaimer:</strong> <!--$-->Cedar Run is a work of creative fiction. All narrative characters (including Luke, Tessa, and Sadie Bridger, Owen Sawyer, and Richard and Evelyn Bridger), bands, biographies, universities (including CPI, VDU, The Forgers, and The Crucible), corporations (OmniCorp, Apex Records, Prairie Coachworks, Sainte-Claire, Clearwater), transit agencies (BRT, CVTA), in-universe legal filings, and events across the RaggieSoft network are fictitious. Any resemblance to actual persons, living or dead, businesses, or events is purely coincidental. Real-world public geographic names such as Colville National Forest and the Kettle River Range are used solely as geographic settings for fictional locations such as Cedar Run Creek. RaggieSoft, RaggieSoft Media, Engine Room Records, Ocean View Archives, and RaggieSoft Story Crossroads are unincorporated personal brand names of Michael P. Ragsdale.<!--/--></div></div></footer></div></div>
+
+    <!-- Shared RaggieSoft Ecosystem Progressive Enhancement & 9-Language Sync Script -->
+    <script src="https://assets.raggiesoft.com/common/js/raggiesoft-network.js?v=20261214b" defer></script>
+  </body>
+</html>

@@ -27,11 +27,13 @@ import {
   CEDAR_RUN_LOCALES,
   getCedarRunLocalePack
 } from './data/cedarRunI18nWorld';
+import { getCedarRunAboutPack } from './data/cedarRunAboutI18n';
 
 export {
   SUPPORTED_CEDAR_RUN_LOCALES,
   CEDAR_RUN_LOCALES,
-  getCedarRunLocalePack
+  getCedarRunLocalePack,
+  getCedarRunAboutPack
 };
 
 /**
