@@ -334,15 +334,120 @@
   }
 
   .cr-nav-link {
-    display: inline-block;
-    padding: 0.3rem 0.58rem;
+    appearance: none;
+    background: transparent;
+    font-family: var(--cr-font-sans);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    padding: 0.3rem 0.56rem;
     border-radius: 0.5rem;
     text-decoration: none;
     color: var(--cr-text);
     font-size: 0.84rem;
     font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
     border: 1px solid transparent;
+  }
+
+  .cr-nav-icon {
+    font-size: 0.98rem;
+    line-height: 1;
+    flex-shrink: 0;
+    color: var(--cr-primary);
+  }
+
+  .cr-dropdown-caret {
+    font-size: 0.72rem;
+    line-height: 1;
+    opacity: 0.85;
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cr-dropdown-caret {
+      transition: none;
+    }
+  }
+
+  .cr-dropdown-trigger[aria-expanded='true'] .cr-dropdown-caret {
+    transform: rotate(180deg);
+  }
+
+  .cr-nav-dropdown {
+    position: relative;
+  }
+
+  .cr-dropdown-panel {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+  }
+
+  /* Guarantee `[hidden]` always hides dropdown panels even with flex rules below */
+  .cr-dropdown-panel[hidden] {
+    display: none !important;
+  }
+
+  @media (min-width: 768px) {
+    .cr-dropdown-panel {
+      position: absolute;
+      top: calc(100% + 0.4rem);
+      inset-inline-start: 0;
+      min-width: 16.25rem;
+      max-width: min(21.5rem, 90vw);
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+      background-color: var(--cr-surface);
+      border: 1px solid var(--cr-border);
+      border-radius: var(--cr-radius-md);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    /* Invisible hover bridge across the 0.4rem gap so diagonal pointer travel never drops hover */
+    .cr-dropdown-panel::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: 0.5rem;
+    }
+
+    /* Right-aligned dropdown panel for menus near the trailing edge of the top bar */
+    .cr-nav-dropdown-end > .cr-dropdown-panel {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+    }
+  }
+
+  .cr-dropdown-link {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.48rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+    color: var(--cr-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cr-dropdown-link:hover {
+    background-color: var(--cr-elevated);
+  }
+
+  .cr-dropdown-link[aria-current='page'] {
+    background-color: var(--cr-badge-bg);
+    border-color: var(--cr-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
 
   @media (min-width: 768px) and (max-width: 1080px) {
@@ -359,8 +464,13 @@
     }
 
     .cr-nav-link {
-      padding: 0.25rem 0.42rem;
+      padding: 0.25rem 0.4rem;
       font-size: 0.77rem;
+      gap: 0.24rem;
+    }
+
+    .cr-nav-icon {
+      font-size: 0.88rem;
     }
   }
 
@@ -422,8 +532,28 @@
 
     .cr-nav-link {
       width: 100%;
-      padding: 0.45rem 0.7rem;
+      padding: 0.48rem 0.7rem;
       font-size: 0.9rem;
+    }
+
+    .cr-dropdown-trigger {
+      justify-content: space-between;
+    }
+
+    .cr-dropdown-trigger-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .cr-dropdown-panel {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      margin: 0.2rem 0 0.4rem 0.65rem;
+      padding: 0.2rem 0 0.2rem 0.55rem;
+      border-inline-start: 2px solid var(--cr-primary);
     }
 
     .cr-sky-cycle-btn {
@@ -561,8 +691,8 @@
   .cr-sidebar-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    justify-content: flex-start;
+    gap: 0.55rem;
     padding: 0.42rem 0.65rem;
     border-radius: 0.55rem;
     border: 1px solid transparent;
@@ -588,7 +718,9 @@
   }
 
   .cr-sidebar-anchor {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     padding: 0.32rem 0.65rem;
     border-radius: 0.45rem;
     text-decoration: none;

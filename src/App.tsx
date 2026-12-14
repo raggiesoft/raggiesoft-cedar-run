@@ -10,8 +10,8 @@
  *        every state change, SolidJS runs `App()` ONLY ONCE when mounted!
  *     2. `const [localeCode, setLocaleCode] = createSignal<LocaleCode>(...)`
  *        and reactive memos `t()`, `a()`, and `enc()` bind every heading,
- *        button, dossier card, 27-route builder summary, and gallery caption
- *        directly to its exact DOM text node.
+ *        dropdown menu item, dossier card, 27-route builder summary, and
+ *        gallery caption directly to its exact DOM text node.
  *     3. When a visitor clicks ANY of the 9 language flags in the top RaggieSoft
  *        Network Bar (`en-us`, `x-valdauran`, `fr-ca`, `en-gb`, `en-ca`, `de`,
  *        `fr`, `cs`, `la`), `raggiesoft-network.js` broadcasts
@@ -19,19 +19,25 @@
  *     4. Our `onMount()` listener calls `setLocaleCode(nextLocale)`, updating
  *        all 16 pages in microseconds with zero page reload and zero lost state!
  *
- *   How the Layout Matches RaggieSoft Network UI Standards:
- *     - Slim Single-Row Sticky Header (`3.25rem` / `52px` tall): Full-width
- *       `.cr-header-bar` with compact `1.8rem` brand emblem + single-line
- *       `Cedar Run` title, `7` top-level hub links, and a compact 1-button
- *       Sky Mode Cycler (`Auto` -> `Daylight` -> `Night Sky` -> `Auto`).
+ *   How the Layout Matches RaggieSoft Network UI & Icon Standards:
+ *     - Self-Hosted Phosphor Icons (`assets.raggiesoft.com/fonts/phosphor/phosphor.min.css`):
+ *       Uses the exact same crisp `ph-duotone ph-*` and `ph-bold ph-*` icons
+ *       as `books.raggiesoft.com` (marked `aria-hidden="true"` so screen readers
+ *       read clean visible labels without phonetic icon noise).
+ *     - Slim Single-Row Sticky Header (`3.25rem` / `52px`) + Accessible Dropdowns:
+ *       Full-width `.cr-header-bar` with compact `1.8rem` brand emblem, 4 direct
+ *       hub links (`/`, `/shelters`, `/sky-and-seasons`, `/gallery`), 3 accessible
+ *       `<button aria-expanded aria-controls>` dropdown menus (`About ▾`,
+ *       `Story Crossroads ▾`, and `1975 Songbook ▾`) exposing all 16 routes in
+ *       natural keyboard `Tab` order (hover preview + click pin + `Escape` focus
+ *       return on desktop, inline accordion inside `#header-navigation-panel`
+ *       on `< 768px`), and a compact 1-button Sky Mode Cycler.
  *     - Flush-Left Viewport Sidebar (`aside.cr-left-sidebar` on all 15 interior
  *       routes): Pinned 100% flush to `left: 0` beneath the sticky header on
- *       `>= 768px` (matching `raggiesoftstudio.com`), and mirrored inside the
- *       single hamburger drawer (`#header-navigation-panel`) on `< 768px`.
+ *       `>= 768px` (matching the RaggieSoft Network interior sidebar standard).
  *     - True `16:9` Widescreen Scene Plates: Every `1200×675` illustration uses
  *       `.cr-media-frame` / `.cr-widescreen-img` (`aspect-ratio: 16 / 9;
- *       width: 100%; height: auto`) with `align-items: center` so plates NEVER
- *       stretch or crop vertically into `2:3` frames.
+ *       width: 100%; height: auto`) so plates NEVER crop vertically into `2:3`.
  * ============================================================================
  */
 
@@ -66,6 +72,37 @@ export interface AppProps {
 }
 
 type SkyMode = 'auto' | 'light' | 'dark';
+type HeaderDropdownKey = 'about' | 'crossroads' | 'songbook';
+
+interface NavLinkItem {
+  path: string;
+  label: string;
+  icon: string;
+}
+
+/**
+ * Maps each of the 16 canonical routes on `cedarrun.raggiesoft.com` to its
+ * domain-appropriate self-hosted Phosphor Icon (`books.raggiesoft.com` standard,
+ * zero sparkle/AI-shorthand glyphs).
+ */
+const ROUTE_ICON_MAP: Record<string, string> = {
+  '/': 'ph-duotone ph-tent',
+  '/about': 'ph-duotone ph-compass',
+  '/about/characters': 'ph-duotone ph-paw-print',
+  '/about/locations': 'ph-duotone ph-map-trifold',
+  '/about/timeline': 'ph-duotone ph-calendar-dots',
+  '/about/field-guide': 'ph-duotone ph-tree-evergreen',
+  '/about/crafts': 'ph-duotone ph-hammer',
+  '/about/gear': 'ph-duotone ph-backpack',
+  '/triplets': 'ph-duotone ph-users-three',
+  '/shelters': 'ph-duotone ph-campfire',
+  '/crossroads': 'ph-duotone ph-signpost',
+  '/crossroads/builder': 'ph-duotone ph-git-fork',
+  '/sky-and-seasons': 'ph-duotone ph-cloud-rain',
+  '/songbook': 'ph-duotone ph-music-notes',
+  '/songbook/instruments': 'ph-duotone ph-guitar',
+  '/gallery': 'ph-duotone ph-images'
+};
 
 /**
  * Strips any known `/<locale>` URL prefix (in case a visitor typed one manually
@@ -135,10 +172,6 @@ export function App(props: AppProps) {
   const enc = createMemo(() => getCedarRunEncyclopediaPack(localeCode()));
 
   // Complete 16-route canonical registry across all 9 languages:
-  // `/`, `/about`, `/about/characters`, `/about/locations`, `/about/timeline`,
-  // `/about/field-guide`, `/about/crafts`, `/about/gear`, `/triplets`, `/shelters`,
-  // `/crossroads`, `/crossroads/builder`, `/sky-and-seasons`, `/songbook`,
-  // `/songbook/instruments`, `/gallery`
   const allRoutes = createMemo(() => [
     t().routes[0], // /
     ...a().aboutRoutes, // /about, /about/characters, /about/locations
@@ -151,36 +184,28 @@ export function App(props: AppProps) {
     enc().extraRoutes[6] // /gallery
   ]);
 
-  // Slim single-row top header hub links (7 concise top-level hubs so the
-  // header NEVER wraps into multiple tall rows on laptops or desktops!):
-  const headerHubRoutes = createMemo(() => [
-    t().routes[0], // /
-    a().aboutRoutes[0], // /about (highlights for /about/* and /triplets)
-    t().routes[2], // /shelters
-    t().routes[3], // /crossroads (highlights for /crossroads/*)
-    t().routes[4], // /sky-and-seasons
-    t().routes[5], // /songbook (highlights for /songbook/*)
-    enc().extraRoutes[6] // /gallery
-  ]);
+  // 3. REACTIVE HEADER DROPDOWN STATE (`openDropdown` + `pinnedDropdown` for hover vs. click):
+  const [openDropdown, setOpenDropdown] = createSignal<HeaderDropdownKey | null>(null);
+  const [pinnedDropdown, setPinnedDropdown] = createSignal<HeaderDropdownKey | null>(null);
 
-  // 3. REACTIVE SKY MODE SIGNAL (`skyMode`: 'auto' | 'light' | 'dark'):
+  // 4. REACTIVE SKY MODE SIGNAL (`skyMode`: 'auto' | 'light' | 'dark'):
   const [skyMode, setSkyMode] = createSignal<SkyMode>('auto');
 
-  // 4. INTERACTIVE SHELTER STAGE TAB SIGNAL (`0`..`3` -> Stages 1..4):
+  // 5. INTERACTIVE SHELTER STAGE TAB SIGNAL (`0`..`3` -> Stages 1..4):
   const [activeStageIdx, setActiveStageIdx] = createSignal<number>(0);
 
-  // 5. INTERACTIVE SONGBOOK TRACK TAB SIGNAL (`0`..`5` -> Tracks 01..06):
+  // 6. INTERACTIVE SONGBOOK TRACK TAB SIGNAL (`0`..`5` -> Tracks 01..06):
   const [activeSongIdx, setActiveSongIdx] = createSignal<number>(0);
 
-  // 6. INTERACTIVE CHRONICLE TIMELINE SEASON FILTER (`/about/timeline`):
+  // 7. INTERACTIVE CHRONICLE TIMELINE SEASON FILTER (`/about/timeline`):
   const [timelineFilter, setTimelineFilter] = createSignal<TimelineSeasonFilter>('all');
 
-  // 7. INTERACTIVE 27-HOMESTEAD COMBINATION PLANNER SIGNALS (`/crossroads/builder`):
+  // 8. INTERACTIVE 27-HOMESTEAD COMBINATION PLANNER SIGNALS (`/crossroads/builder`):
   const [builderFootholdIdx, setBuilderFootholdIdx] = createSignal<number>(0);
   const [builderAugustIdx, setBuilderAugustIdx] = createSignal<number>(0);
   const [builderOctoberIdx, setBuilderOctoberIdx] = createSignal<number>(0);
 
-  // 8. INTERACTIVE 25-PLATE WIDESCREEN GALLERY FILTER & LIGHTBOX (`/gallery`):
+  // 9. INTERACTIVE 25-PLATE WIDESCREEN GALLERY FILTER & LIGHTBOX (`/gallery`):
   const [galleryFilter, setGalleryFilter] = createSignal<GallerySeasonFilter>('all');
   const [lightboxPlate, setLightboxPlate] = createSignal<GalleryPlateItem | null>(null);
   let lightboxDialogRef: HTMLDialogElement | undefined;
@@ -345,14 +370,44 @@ export function App(props: AppProps) {
     const onPopState = () => {
       setCurrentPath(normalizeRoutePath(window.location.pathname));
       setLocaleCode(detectInitialBrowserLocale(localeCode()));
+      setOpenDropdown(null);
+      setPinnedDropdown(null);
+    };
+
+    // Dismiss any open header dropdown when clicking outside `.cr-nav-dropdown`
+    const onDocumentClick = (ev: MouseEvent) => {
+      if (!openDropdown()) return;
+      const target = ev.target as Element | null;
+      if (target && typeof target.closest === 'function' && target.closest('.cr-nav-dropdown')) {
+        return;
+      }
+      setOpenDropdown(null);
+      setPinnedDropdown(null);
+    };
+
+    // Dismiss open header dropdown on `Escape` and restore keyboard focus to its trigger button
+    const onDocumentKeyDown = (ev: KeyboardEvent) => {
+      const activeKey = openDropdown();
+      if (ev.key === 'Escape' && activeKey) {
+        setOpenDropdown(null);
+        setPinnedDropdown(null);
+        const triggerEl = document.getElementById(`cr-dropdown-trigger-${activeKey}`);
+        if (triggerEl && typeof triggerEl.focus === 'function') {
+          triggerEl.focus();
+        }
+      }
     };
 
     window.addEventListener('rs:locale-change', onLocaleChange);
     window.addEventListener('popstate', onPopState);
+    document.addEventListener('click', onDocumentClick);
+    document.addEventListener('keydown', onDocumentKeyDown);
 
     onCleanup(() => {
       window.removeEventListener('rs:locale-change', onLocaleChange);
       window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('click', onDocumentClick);
+      document.removeEventListener('keydown', onDocumentKeyDown);
     });
   });
 
@@ -378,7 +433,7 @@ export function App(props: AppProps) {
 
   /**
    * Cycles `Auto -> Daylight -> Night Sky -> Auto` from a single compact header
-   * button (matching `raggiesoftstudio.com` so the top bar stays on one slim row).
+   * button so the top bar stays on one slim row.
    */
   function cycleSkyMode() {
     const current = skyMode();
@@ -393,6 +448,62 @@ export function App(props: AppProps) {
     if (m === 'dark') return t().skyNight;
     return t().skyAuto;
   });
+
+  const currentSkyIconClass = createMemo(() => {
+    const m = skyMode();
+    if (m === 'light') return 'ph-duotone ph-sun';
+    if (m === 'dark') return 'ph-duotone ph-moon';
+    return 'ph-duotone ph-circle-half';
+  });
+
+  /**
+   * Header Dropdown Interaction Helpers (Hover Preview + Click Pin + Tab Focusout):
+   *   - Fine pointers (`hover: hover` on `>= 768px`) preview the submenu on hover.
+   *   - Clicking while hover-previewed pins it open instead of toggling it shut.
+   *   - Clicking while pinned (or on touch/mobile) toggles it open/closed.
+   */
+  function handleDropdownButtonClick(key: HeaderDropdownKey) {
+    if (openDropdown() !== key) {
+      setOpenDropdown(key);
+      setPinnedDropdown(key);
+    } else if (pinnedDropdown() !== key) {
+      setPinnedDropdown(key);
+    } else {
+      setOpenDropdown(null);
+      setPinnedDropdown(null);
+    }
+  }
+
+  function handleDropdownPointerEnter(key: HeaderDropdownKey, ev: PointerEvent) {
+    if (typeof window === 'undefined') return;
+    if (
+      window.innerWidth >= 768 &&
+      ev.pointerType !== 'touch' &&
+      window.matchMedia('(hover: hover)').matches
+    ) {
+      setOpenDropdown(key);
+    }
+  }
+
+  function handleDropdownPointerLeave(key: HeaderDropdownKey, ev: PointerEvent) {
+    if (typeof window === 'undefined') return;
+    if (window.innerWidth >= 768 && ev.pointerType !== 'touch' && pinnedDropdown() !== key) {
+      if (openDropdown() === key) {
+        setOpenDropdown(null);
+      }
+    }
+  }
+
+  function handleDropdownFocusOut(key: HeaderDropdownKey, ev: FocusEvent) {
+    const container = ev.currentTarget as HTMLElement | null;
+    const nextTarget = ev.relatedTarget as Node | null;
+    if (container && nextTarget && !container.contains(nextTarget)) {
+      if (openDropdown() === key) {
+        setOpenDropdown(null);
+        setPinnedDropdown(null);
+      }
+    }
+  }
 
   /**
    * Opens the accessible native `<dialog>` widescreen lightbox on `/gallery`.
@@ -411,26 +522,6 @@ export function App(props: AppProps) {
       lightboxDialogRef.close();
     }
     setLightboxPlate(null);
-  }
-
-  /**
-   * Checks whether a top-level hub link in the slim header belongs to the active
-   * sub-section (e.g., `/about` highlights on `/about/timeline`, `/crossroads`
-   * highlights on `/crossroads/builder`, `/songbook` highlights on `/songbook/instruments`).
-   */
-  function isHeaderHubSectionActive(hubPath: string): boolean {
-    const p = currentPath();
-    if (p === hubPath) return false; // Exact match uses `aria-current="page"` instead
-    if (hubPath === '/about') {
-      return p.startsWith('/about/') || p === '/triplets';
-    }
-    if (hubPath === '/crossroads') {
-      return p.startsWith('/crossroads/');
-    }
-    if (hubPath === '/songbook') {
-      return p.startsWith('/songbook/');
-    }
-    return false;
   }
 
   /**
@@ -466,29 +557,129 @@ export function App(props: AppProps) {
     }
   }
 
-  // Ordered lists of About & Guide navigation items shared by `.cr-left-sidebar`
-  // (on `>= 768px`) and `.cr-mobile-drawer-extras` (inside hamburger drawer `< 768px`):
-  const aboutSidebarLinks = createMemo(() => [
-    { path: '/', label: a().sidebarNavHome },
-    { path: '/about', label: a().sidebarNavAbout },
-    { path: '/about/characters', label: a().sidebarNavCharacters },
-    { path: '/about/locations', label: a().sidebarNavLocations },
-    { path: '/about/timeline', label: enc().sidebarNavTimeline },
-    { path: '/about/field-guide', label: enc().sidebarNavFieldGuide },
-    { path: '/about/crafts', label: enc().sidebarNavCrafts },
-    { path: '/about/gear', label: enc().sidebarNavGear }
+  // Dropdown menu item lists + Flush-Left Sidebar link groups (all paired with Phosphor Icons):
+  const aboutDropdownLinks = createMemo<NavLinkItem[]>(() => [
+    { path: '/about', label: a().sidebarNavAbout, icon: ROUTE_ICON_MAP['/about'] },
+    {
+      path: '/about/characters',
+      label: a().sidebarNavCharacters,
+      icon: ROUTE_ICON_MAP['/about/characters']
+    },
+    {
+      path: '/about/locations',
+      label: a().sidebarNavLocations,
+      icon: ROUTE_ICON_MAP['/about/locations']
+    },
+    {
+      path: '/about/timeline',
+      label: enc().sidebarNavTimeline,
+      icon: ROUTE_ICON_MAP['/about/timeline']
+    },
+    {
+      path: '/about/field-guide',
+      label: enc().sidebarNavFieldGuide,
+      icon: ROUTE_ICON_MAP['/about/field-guide']
+    },
+    {
+      path: '/about/crafts',
+      label: enc().sidebarNavCrafts,
+      icon: ROUTE_ICON_MAP['/about/crafts']
+    },
+    { path: '/about/gear', label: enc().sidebarNavGear, icon: ROUTE_ICON_MAP['/about/gear'] },
+    { path: '/triplets', label: a().sidebarNavTripletsPack, icon: ROUTE_ICON_MAP['/triplets'] }
   ]);
 
-  const guideSidebarLinks = createMemo(() => [
-    { path: '/triplets', label: a().sidebarNavTripletsPack },
-    { path: '/shelters', label: a().sidebarNavShelters },
-    { path: '/crossroads', label: a().sidebarNavCrossroads },
-    { path: '/crossroads/builder', label: enc().sidebarNavBuilder },
-    { path: '/sky-and-seasons', label: a().sidebarNavSky },
-    { path: '/songbook', label: a().sidebarNavSongbook },
-    { path: '/songbook/instruments', label: enc().sidebarNavInstruments },
-    { path: '/gallery', label: enc().sidebarNavGallery }
+  const crossroadsDropdownLinks = createMemo<NavLinkItem[]>(() => [
+    { path: '/crossroads', label: a().sidebarNavCrossroads, icon: ROUTE_ICON_MAP['/crossroads'] },
+    {
+      path: '/crossroads/builder',
+      label: enc().sidebarNavBuilder,
+      icon: ROUTE_ICON_MAP['/crossroads/builder']
+    }
   ]);
+
+  const songbookDropdownLinks = createMemo<NavLinkItem[]>(() => [
+    { path: '/songbook', label: a().sidebarNavSongbook, icon: ROUTE_ICON_MAP['/songbook'] },
+    {
+      path: '/songbook/instruments',
+      label: enc().sidebarNavInstruments,
+      icon: ROUTE_ICON_MAP['/songbook/instruments']
+    }
+  ]);
+
+  const aboutSidebarLinks = createMemo<NavLinkItem[]>(() => [
+    { path: '/', label: a().sidebarNavHome, icon: ROUTE_ICON_MAP['/'] },
+    ...aboutDropdownLinks().slice(0, 7)
+  ]);
+
+  const guideSidebarLinks = createMemo<NavLinkItem[]>(() => [
+    { path: '/triplets', label: a().sidebarNavTripletsPack, icon: ROUTE_ICON_MAP['/triplets'] },
+    { path: '/shelters', label: a().sidebarNavShelters, icon: ROUTE_ICON_MAP['/shelters'] },
+    ...crossroadsDropdownLinks(),
+    {
+      path: '/sky-and-seasons',
+      label: a().sidebarNavSky,
+      icon: ROUTE_ICON_MAP['/sky-and-seasons']
+    },
+    ...songbookDropdownLinks(),
+    { path: '/gallery', label: enc().sidebarNavGallery, icon: ROUTE_ICON_MAP['/gallery'] }
+  ]);
+
+  /**
+   * Renders an accessible `<li class="cr-nav-dropdown">` menu in the slim top header
+   * (links stay in normal keyboard `Tab` order per WAI-ARIA site-navigation best practices).
+   */
+  const renderHeaderDropdown = (opts: {
+    key: HeaderDropdownKey;
+    label: string;
+    icon: string;
+    isActiveSection: boolean;
+    alignEnd?: boolean;
+    items: NavLinkItem[];
+  }) => (
+    <li
+      class={`cr-nav-dropdown${opts.alignEnd ? ' cr-nav-dropdown-end' : ''}`}
+      onPointerEnter={(e) => handleDropdownPointerEnter(opts.key, e)}
+      onPointerLeave={(e) => handleDropdownPointerLeave(opts.key, e)}
+      onFocusOut={(e) => handleDropdownFocusOut(opts.key, e)}
+    >
+      <button
+        type="button"
+        id={`cr-dropdown-trigger-${opts.key}`}
+        class={`cr-nav-link cr-dropdown-trigger${opts.isActiveSection ? ' is-section-active' : ''}`}
+        aria-expanded={openDropdown() === opts.key ? 'true' : 'false'}
+        aria-controls={`cr-submenu-${opts.key}`}
+        onClick={() => handleDropdownButtonClick(opts.key)}
+      >
+        <span class="cr-dropdown-trigger-label">
+          <i class={`${opts.icon} cr-nav-icon`} aria-hidden="true" />
+          <span>{opts.label}</span>
+        </span>
+        <i class="ph-bold ph-caret-down cr-dropdown-caret" aria-hidden="true" />
+      </button>
+
+      <ul
+        id={`cr-submenu-${opts.key}`}
+        class="cr-dropdown-panel"
+        hidden={openDropdown() !== opts.key}
+      >
+        <For each={opts.items}>
+          {(item) => (
+            <li>
+              <a
+                href={item.path}
+                class="cr-dropdown-link"
+                aria-current={currentPath() === item.path ? 'page' : undefined}
+              >
+                <i class={`${item.icon} cr-nav-icon`} aria-hidden="true" />
+                <span>{item.label}</span>
+              </a>
+            </li>
+          )}
+        </For>
+      </ul>
+    </li>
+  );
 
   // Reusable interactive 4-Stage Shelter Progression Explorer rendered on `/` and `/shelters`
   const renderShelterExplorer = () => (
@@ -530,7 +721,10 @@ export function App(props: AppProps) {
           >
             <div class="cr-tabpanel-inner cr-grid-2" style={{ 'align-items': 'center' }}>
               <div>
-                <span class="cr-kicker">{stage.timeline}</span>
+                <span class="cr-kicker">
+                  <i class="ph-duotone ph-campfire" aria-hidden="true" />
+                  <span>{stage.timeline}</span>
+                </span>
                 <h3>{stage.headline}</h3>
                 <p>{stage.summary}</p>
                 <h4>{t().shelterMaterialsHeading}</h4>
@@ -576,7 +770,10 @@ export function App(props: AppProps) {
                 class="cr-widescreen-img"
               />
               <div class="cr-card-body">
-                <span class="cr-kicker">{foothold.badge}</span>
+                <span class="cr-kicker">
+                  <i class="ph-duotone ph-signpost" aria-hidden="true" />
+                  <span>{foothold.badge}</span>
+                </span>
                 <h3>{foothold.title}</h3>
                 <p>
                   <strong>{t().footholdTerrainLabel}</strong> {foothold.locationSummary}
@@ -594,7 +791,8 @@ export function App(props: AppProps) {
             </div>
             <div class="cr-card-footer">
               <a href={foothold.bookRouteUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                {t().footholdReadBtn}
+                <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                <span>{t().footholdReadBtn}</span>
               </a>
             </div>
           </article>
@@ -619,7 +817,10 @@ export function App(props: AppProps) {
                 class="cr-widescreen-img"
               />
               <div class="cr-card-body">
-                <span class="cr-kicker">{craft.badge}</span>
+                <span class="cr-kicker">
+                  <i class="ph-duotone ph-hammer" aria-hidden="true" />
+                  <span>{craft.badge}</span>
+                </span>
                 <h3>{craft.title}</h3>
                 <p>{craft.summary}</p>
                 <p>
@@ -629,7 +830,8 @@ export function App(props: AppProps) {
             </div>
             <div class="cr-card-footer">
               <a href={craft.bookRouteUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                {t().augustCraftReadBtn}
+                <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                <span>{t().augustCraftReadBtn}</span>
               </a>
             </div>
           </article>
@@ -654,7 +856,10 @@ export function App(props: AppProps) {
                 class="cr-widescreen-img"
               />
               <div class="cr-card-body">
-                <span class="cr-kicker">{craft.badge}</span>
+                <span class="cr-kicker">
+                  <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                  <span>{craft.badge}</span>
+                </span>
                 <h3>{craft.title}</h3>
                 <p>{craft.summary}</p>
                 <p>
@@ -664,7 +869,8 @@ export function App(props: AppProps) {
             </div>
             <div class="cr-card-footer">
               <a href={craft.bookRouteUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                {a().autumnCraftReadBtn}
+                <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                <span>{a().autumnCraftReadBtn}</span>
               </a>
             </div>
           </article>
@@ -707,7 +913,10 @@ export function App(props: AppProps) {
           >
             <div class="cr-tabpanel-inner cr-grid-2">
               <div>
-                <span class="cr-kicker">{song.chapterTieIn}</span>
+                <span class="cr-kicker">
+                  <i class="ph-duotone ph-music-notes" aria-hidden="true" />
+                  <span>{song.chapterTieIn}</span>
+                </span>
                 <h3>
                   {t().songTrackPrefix} {song.trackNumber}: {song.title}
                 </h3>
@@ -720,10 +929,12 @@ export function App(props: AppProps) {
                 <p>{song.storyContext}</p>
                 <div class="cr-btn-row">
                   <a href={song.chapterUrl} class="cr-btn cr-btn-primary">
-                    {t().songReadChapterBtn}
+                    <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                    <span>{t().songReadChapterBtn}</span>
                   </a>
                   <a href={MUSIC_BASE} class="cr-btn">
-                    {t().songListeningRoomBtn}
+                    <i class="ph-duotone ph-headphones" aria-hidden="true" />
+                    <span>{t().songListeningRoomBtn}</span>
                   </a>
                 </div>
               </div>
@@ -748,7 +959,7 @@ export function App(props: AppProps) {
   return (
     <div>
       {/* ====================================================================
-       * SLIM SINGLE-ROW STICKY HEADER (`3.25rem` / `52px` tall, full-width)
+       * SLIM SINGLE-ROW STICKY HEADER (`3.25rem` / `52px`) + DROPDOWN MENUS
        * ==================================================================== */}
       <header class="cr-site-header">
         <div class="cr-header-bar cr-header-inner">
@@ -807,23 +1018,89 @@ export function App(props: AppProps) {
           <div id="header-navigation-panel" class="cr-nav-cluster" data-rs-collapsible="true">
             <nav aria-label={t().sectionsNavAria}>
               <ul class="cr-nav-list">
-                <For each={headerHubRoutes()}>
-                  {(route) => (
-                    <li>
-                      <a
-                        href={route.path}
-                        class={`cr-nav-link${isHeaderHubSectionActive(route.path) ? ' is-section-active' : ''}`}
-                        aria-current={currentPath() === route.path ? 'page' : undefined}
-                      >
-                        {route.navLabel}
-                      </a>
-                    </li>
-                  )}
-                </For>
+                {/* 1. Forest Camp Home (`/`) */}
+                <li>
+                  <a
+                    href="/"
+                    class="cr-nav-link"
+                    aria-current={currentPath() === '/' ? 'page' : undefined}
+                  >
+                    <i class="ph-duotone ph-tent cr-nav-icon" aria-hidden="true" />
+                    <span>{t().routes[0].navLabel}</span>
+                  </a>
+                </li>
+
+                {/* 2. About Dropdown Menu (`/about`, `/about/characters`, `/about/locations`,
+                    `/about/timeline`, `/about/field-guide`, `/about/crafts`, `/about/gear`, `/triplets`) */}
+                {renderHeaderDropdown({
+                  key: 'about',
+                  label: a().aboutRoutes[0].navLabel,
+                  icon: 'ph-duotone ph-compass',
+                  isActiveSection:
+                    currentPath() === '/about' ||
+                    currentPath().startsWith('/about/') ||
+                    currentPath() === '/triplets',
+                  items: aboutDropdownLinks()
+                })}
+
+                {/* 3. Shelter & Forage (`/shelters`) */}
+                <li>
+                  <a
+                    href="/shelters"
+                    class="cr-nav-link"
+                    aria-current={currentPath() === '/shelters' ? 'page' : undefined}
+                  >
+                    <i class="ph-duotone ph-campfire cr-nav-icon" aria-hidden="true" />
+                    <span>{t().routes[2].navLabel}</span>
+                  </a>
+                </li>
+
+                {/* 4. Story Crossroads Dropdown Menu (`/crossroads`, `/crossroads/builder`) */}
+                {renderHeaderDropdown({
+                  key: 'crossroads',
+                  label: t().routes[3].navLabel,
+                  icon: 'ph-duotone ph-signpost',
+                  isActiveSection: currentPath().startsWith('/crossroads'),
+                  items: crossroadsDropdownLinks()
+                })}
+
+                {/* 5. Rain & Night Sky (`/sky-and-seasons`) */}
+                <li>
+                  <a
+                    href="/sky-and-seasons"
+                    class="cr-nav-link"
+                    aria-current={currentPath() === '/sky-and-seasons' ? 'page' : undefined}
+                  >
+                    <i class="ph-duotone ph-cloud-rain cr-nav-icon" aria-hidden="true" />
+                    <span>{t().routes[4].navLabel}</span>
+                  </a>
+                </li>
+
+                {/* 6. 1975 Songbook Dropdown Menu (`/songbook`, `/songbook/instruments`) */}
+                {renderHeaderDropdown({
+                  key: 'songbook',
+                  label: t().routes[5].navLabel,
+                  icon: 'ph-duotone ph-music-notes',
+                  isActiveSection: currentPath().startsWith('/songbook'),
+                  alignEnd: true,
+                  items: songbookDropdownLinks()
+                })}
+
+                {/* 7. 25-Plate 16:9 Gallery (`/gallery`) */}
+                <li>
+                  <a
+                    href="/gallery"
+                    class="cr-nav-link"
+                    aria-current={currentPath() === '/gallery' ? 'page' : undefined}
+                  >
+                    <i class="ph-duotone ph-images cr-nav-icon" aria-hidden="true" />
+                    <span>{enc().extraRoutes[6].navLabel}</span>
+                  </a>
+                </li>
               </ul>
             </nav>
 
-            {/* Compact 1-Button Cycle Sky Mode Switcher (Auto -> Daylight -> Night Sky) */}
+            {/* Compact 1-Button Cycle Sky Mode Switcher with Self-Hosted Phosphor Icons */}
             <button
               type="button"
               class="cr-sky-cycle-btn"
@@ -831,106 +1108,28 @@ export function App(props: AppProps) {
               aria-label={`${t().skyGroupAria}: ${currentSkyLabel()}`}
               title={`${t().skyGroupAria}: ${currentSkyLabel()}`}
             >
-              <Show when={skyMode() === 'auto'}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="8" />
-                  <path d="M12 4v16" />
-                </svg>
-              </Show>
-              <Show when={skyMode() === 'light'}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="2" x2="12" y2="5" />
-                  <line x1="12" y1="19" x2="12" y2="22" />
-                  <line x1="2" y1="12" x2="5" y2="12" />
-                  <line x1="19" y1="12" x2="22" y2="12" />
-                </svg>
-              </Show>
-              <Show when={skyMode() === 'dark'}>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" />
-                </svg>
-              </Show>
+              <i class={currentSkyIconClass()} aria-hidden="true" />
               <span>{currentSkyLabel()}</span>
             </button>
 
-            {/* Mobile (`< 768px`) Hamburger Drawer Mirror of All Flush-Left Sidebar Links */}
-            <div class="cr-mobile-drawer-extras">
-              <Show when={currentJumpAnchors().length > 0}>
+            {/* Mobile (`< 768px`) "On This Page" Section Jumps inside Hamburger Drawer */}
+            <Show when={currentJumpAnchors().length > 0}>
+              <div class="cr-mobile-drawer-extras">
                 <h2 class="cr-sidebar-heading">{a().sidebarOnThisPageHeading}</h2>
                 <ul class="cr-mobile-drawer-grid">
                   <For each={currentJumpAnchors()}>
                     {(anchor) => (
                       <li>
                         <a href={`#${anchor.id}`} class="cr-sidebar-anchor">
-                          {anchor.label}
+                          <i class="ph-bold ph-caret-right cr-nav-icon" aria-hidden="true" />
+                          <span>{anchor.label}</span>
                         </a>
                       </li>
                     )}
                   </For>
                 </ul>
-              </Show>
-
-              <h2 class="cr-sidebar-heading">{a().sidebarAboutGroupHeading}</h2>
-              <ul class="cr-mobile-drawer-grid">
-                <For each={aboutSidebarLinks()}>
-                  {(item) => (
-                    <li>
-                      <a
-                        href={item.path}
-                        class="cr-sidebar-link"
-                        aria-current={currentPath() === item.path ? 'page' : undefined}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  )}
-                </For>
-              </ul>
-
-              <h2 class="cr-sidebar-heading">{a().sidebarGuidesGroupHeading}</h2>
-              <ul class="cr-mobile-drawer-grid">
-                <For each={guideSidebarLinks()}>
-                  {(item) => (
-                    <li>
-                      <a
-                        href={item.path}
-                        class="cr-sidebar-link"
-                        aria-current={currentPath() === item.path ? 'page' : undefined}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
+              </div>
+            </Show>
           </div>
         </div>
       </header>
@@ -949,7 +1148,8 @@ export function App(props: AppProps) {
                     {(anchor) => (
                       <li>
                         <a href={`#${anchor.id}`} class="cr-sidebar-anchor">
-                          {anchor.label}
+                          <i class="ph-bold ph-caret-right cr-nav-icon" aria-hidden="true" />
+                          <span>{anchor.label}</span>
                         </a>
                       </li>
                     )}
@@ -969,7 +1169,8 @@ export function App(props: AppProps) {
                         class="cr-sidebar-link"
                         aria-current={currentPath() === item.path ? 'page' : undefined}
                       >
-                        {item.label}
+                        <i class={`${item.icon} cr-nav-icon`} aria-hidden="true" />
+                        <span>{item.label}</span>
                       </a>
                     </li>
                   )}
@@ -988,7 +1189,8 @@ export function App(props: AppProps) {
                         class="cr-sidebar-link"
                         aria-current={currentPath() === item.path ? 'page' : undefined}
                       >
-                        {item.label}
+                        <i class={`${item.icon} cr-nav-icon`} aria-hidden="true" />
+                        <span>{item.label}</span>
                       </a>
                     </li>
                   )}
@@ -1004,14 +1206,16 @@ export function App(props: AppProps) {
                   class="cr-btn cr-btn-primary"
                   style={{ width: '100%', 'font-size': '0.84rem', padding: '0.52rem 0.8rem' }}
                 >
-                  {a().sidebarBtnEpisode1}
+                  <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                  <span>{a().sidebarBtnEpisode1}</span>
                 </a>
                 <a
                   href={`${BOOK_BASE}/e002/c001/p001`}
                   class="cr-btn"
                   style={{ width: '100%', 'font-size': '0.84rem', padding: '0.52rem 0.8rem' }}
                 >
-                  {a().sidebarBtnEpisode2}
+                  <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                  <span>{a().sidebarBtnEpisode2}</span>
                 </a>
               </div>
             </div>
@@ -1028,20 +1232,26 @@ export function App(props: AppProps) {
                 <section class="cr-section">
                   <div class="cr-container">
                     <div class="cr-tabpanel-inner" style={{ 'text-align': 'center' }}>
-                      <span class="cr-kicker">{t().notFoundKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-compass" aria-hidden="true" />
+                        <span>{t().notFoundKicker}</span>
+                      </span>
                       <h1>{t().notFoundHeading}</h1>
                       <p class="cr-lead" style={{ 'margin-inline': 'auto' }}>
                         {t().notFoundLead}
                       </p>
                       <div class="cr-btn-row" style={{ 'justify-content': 'center' }}>
                         <a href="/" class="cr-btn cr-btn-primary">
-                          {t().notFoundBtnHome}
+                          <i class="ph-duotone ph-tent" aria-hidden="true" />
+                          <span>{t().notFoundBtnHome}</span>
                         </a>
                         <a href={BOOK_BASE} class="cr-btn">
-                          {t().notFoundBtnBook}
+                          <i class="ph-duotone ph-books" aria-hidden="true" />
+                          <span>{t().notFoundBtnBook}</span>
                         </a>
                         <a href={MUSIC_BASE} class="cr-btn">
-                          {t().notFoundBtnMusic}
+                          <i class="ph-duotone ph-headphones" aria-hidden="true" />
+                          <span>{t().notFoundBtnMusic}</span>
                         </a>
                       </div>
                     </div>
@@ -1057,18 +1267,24 @@ export function App(props: AppProps) {
                   <div class="cr-container">
                     <div class="cr-hero-card">
                       <div>
-                        <span class="cr-kicker">{t().homeHeroKicker}</span>
+                        <span class="cr-kicker">
+                          <i class="ph-duotone ph-tree-evergreen" aria-hidden="true" />
+                          <span>{t().homeHeroKicker}</span>
+                        </span>
                         <h1 class="cr-hero-title">{t().homeHeroTitle}</h1>
                         <p class="cr-lead">{t().homeHeroLead}</p>
                         <div class="cr-btn-row">
                           <a href={`${BOOK_BASE}/e001/c001/p001`} class="cr-btn cr-btn-primary">
-                            {t().homeHeroCtaRead}
+                            <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                            <span>{t().homeHeroCtaRead}</span>
                           </a>
                           <a href="/crossroads/builder" class="cr-btn">
-                            {enc().sidebarNavBuilder}
+                            <i class="ph-duotone ph-git-fork" aria-hidden="true" />
+                            <span>{enc().sidebarNavBuilder}</span>
                           </a>
                           <a href="/about" class="cr-btn">
-                            {a().sidebarNavAbout}
+                            <i class="ph-duotone ph-compass" aria-hidden="true" />
+                            <span>{a().sidebarNavAbout}</span>
                           </a>
                         </div>
                       </div>
@@ -1090,7 +1306,10 @@ export function App(props: AppProps) {
                 {/* Quick Triplet Trio Overview */}
                 <section class="cr-section" aria-labelledby="home-triplets-heading">
                   <div class="cr-container">
-                    <span class="cr-kicker">{t().homeTripletsKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-users-three" aria-hidden="true" />
+                      <span>{t().homeTripletsKicker}</span>
+                    </span>
                     <h2 id="home-triplets-heading">{t().homeTripletsHeading}</h2>
                     <p class="cr-lead">{t().homeTripletsLead}</p>
                     <div class="cr-grid-3">
@@ -1109,7 +1328,10 @@ export function App(props: AppProps) {
                               </p>
                             </div>
                             <div class="cr-card-footer">
-                              <a href="/about/characters">{a().sidebarNavCharacters}</a>
+                              <a href="/about/characters">
+                                <i class="ph-duotone ph-paw-print" aria-hidden="true" />{' '}
+                                {a().sidebarNavCharacters}
+                              </a>
                             </div>
                           </article>
                         )}
@@ -1121,7 +1343,10 @@ export function App(props: AppProps) {
                 {/* Complete World Encyclopedia & Interactive Field Guide Directory */}
                 <section class="cr-section" aria-labelledby="home-encyclopedia-heading">
                   <div class="cr-container">
-                    <span class="cr-kicker">{a().aboutKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-compass" aria-hidden="true" />
+                      <span>{a().aboutKicker}</span>
+                    </span>
                     <h2 id="home-encyclopedia-heading">{a().aboutExploreCardsHeading}</h2>
                     <p class="cr-lead">{a().aboutLead}</p>
                     <div class="cr-grid-3" style={{ 'margin-block-start': '1.25rem' }}>
@@ -1138,13 +1363,23 @@ export function App(props: AppProps) {
                                 class="cr-widescreen-img"
                               />
                               <div class="cr-card-body">
-                                <h3>{route.navLabel}</h3>
+                                <h3>
+                                  <i
+                                    class={`${ROUTE_ICON_MAP[route.path] || 'ph-duotone ph-compass'}`}
+                                    aria-hidden="true"
+                                  />{' '}
+                                  {route.navLabel}
+                                </h3>
                                 <p style={{ 'margin-bottom': '0' }}>{route.seoDescription}</p>
                               </div>
                             </div>
                             <div class="cr-card-footer">
                               <a href={route.path} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                                {route.navLabel}
+                                <i
+                                  class={`${ROUTE_ICON_MAP[route.path] || 'ph-duotone ph-compass'}`}
+                                  aria-hidden="true"
+                                />
+                                <span>{route.navLabel}</span>
                               </a>
                             </div>
                           </article>
@@ -1157,7 +1392,10 @@ export function App(props: AppProps) {
                 {/* Interactive 3-Way Crossroads Chooser Preview */}
                 <section class="cr-section" aria-labelledby="home-crossroads-heading">
                   <div class="cr-container">
-                    <span class="cr-kicker">{t().homeCrossroadsKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-signpost" aria-hidden="true" />
+                      <span>{t().homeCrossroadsKicker}</span>
+                    </span>
                     <h2 id="home-crossroads-heading">{t().homeCrossroadsHeading}</h2>
                     <p class="cr-lead">{t().homeCrossroadsLead}</p>
                     {renderCrossroadsGrid()}
@@ -1167,7 +1405,10 @@ export function App(props: AppProps) {
                 {/* Interactive 4-Stage Shelter Progression */}
                 <section class="cr-section" aria-labelledby="home-shelter-heading">
                   <div class="cr-container">
-                    <span class="cr-kicker">{t().homeShelterKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-campfire" aria-hidden="true" />
+                      <span>{t().homeShelterKicker}</span>
+                    </span>
                     <h2 id="home-shelter-heading">{t().homeShelterHeading}</h2>
                     <p class="cr-lead">{t().homeShelterLead}</p>
                     {renderShelterExplorer()}
@@ -1178,13 +1419,17 @@ export function App(props: AppProps) {
                 <section class="cr-section" aria-labelledby="home-sky-heading">
                   <div class="cr-container cr-grid-2" style={{ 'align-items': 'center' }}>
                     <div>
-                      <span class="cr-kicker">{t().homeSkyKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-cloud-rain" aria-hidden="true" />
+                        <span>{t().homeSkyKicker}</span>
+                      </span>
                       <h2 id="home-sky-heading">{t().homeSkyHeading}</h2>
                       <p>{t().homeSkyPara1}</p>
                       <p>{t().homeSkyPara2}</p>
                       <div class="cr-btn-row">
                         <a href="/sky-and-seasons" class="cr-btn cr-btn-primary">
-                          {t().homeSkyCta}
+                          <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                          <span>{t().homeSkyCta}</span>
                         </a>
                       </div>
                     </div>
@@ -1204,7 +1449,10 @@ export function App(props: AppProps) {
                 {/* Interactive 1975 Songbook Preview */}
                 <section class="cr-section" aria-labelledby="home-songbook-heading">
                   <div class="cr-container">
-                    <span class="cr-kicker">{t().homeSongbookKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-music-notes" aria-hidden="true" />
+                      <span>{t().homeSongbookKicker}</span>
+                    </span>
                     <h2 id="home-songbook-heading">{t().homeSongbookHeading}</h2>
                     <p class="cr-lead">{t().homeSongbookLead}</p>
                     {renderSongbookDeck()}
@@ -1218,7 +1466,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{a().aboutKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-compass" aria-hidden="true" />
+                      <span>{a().aboutKicker}</span>
+                    </span>
                     <h1>{a().aboutHeading}</h1>
                     <p class="cr-lead">{a().aboutLead}</p>
 
@@ -1280,7 +1531,8 @@ export function App(props: AppProps) {
                               </div>
                               <div class="cr-card-footer">
                                 <a href={ep.ctaUrl} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                                  {ep.ctaLabel}
+                                  <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                                  <span>{ep.ctaLabel}</span>
                                 </a>
                               </div>
                             </article>
@@ -1294,24 +1546,32 @@ export function App(props: AppProps) {
                       <div class="cr-grid-3" style={{ 'margin-block-start': '1rem' }}>
                         <article class="cr-card">
                           <div class="cr-card-body">
-                            <h3>{a().aboutCardCharactersTitle}</h3>
+                            <h3>
+                              <i class="ph-duotone ph-paw-print" aria-hidden="true" />{' '}
+                              {a().aboutCardCharactersTitle}
+                            </h3>
                             <p>{a().aboutCardCharactersBody}</p>
                           </div>
                           <div class="cr-card-footer">
                             <a href="/about/characters" class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                              {a().aboutCardCharactersCta}
+                              <i class="ph-duotone ph-paw-print" aria-hidden="true" />
+                              <span>{a().aboutCardCharactersCta}</span>
                             </a>
                           </div>
                         </article>
 
                         <article class="cr-card">
                           <div class="cr-card-body">
-                            <h3>{a().aboutCardLocationsTitle}</h3>
+                            <h3>
+                              <i class="ph-duotone ph-map-trifold" aria-hidden="true" />{' '}
+                              {a().aboutCardLocationsTitle}
+                            </h3>
                             <p>{a().aboutCardLocationsBody}</p>
                           </div>
                           <div class="cr-card-footer">
                             <a href="/about/locations" class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                              {a().aboutCardLocationsCta}
+                              <i class="ph-duotone ph-map-trifold" aria-hidden="true" />
+                              <span>{a().aboutCardLocationsCta}</span>
                             </a>
                           </div>
                         </article>
@@ -1320,12 +1580,22 @@ export function App(props: AppProps) {
                           {(route) => (
                             <article class="cr-card">
                               <div class="cr-card-body">
-                                <h3>{route.navLabel}</h3>
+                                <h3>
+                                  <i
+                                    class={ROUTE_ICON_MAP[route.path] || 'ph-duotone ph-compass'}
+                                    aria-hidden="true"
+                                  />{' '}
+                                  {route.navLabel}
+                                </h3>
                                 <p>{route.seoDescription}</p>
                               </div>
                               <div class="cr-card-footer">
                                 <a href={route.path} class="cr-btn cr-btn-primary" style={{ width: '100%' }}>
-                                  {route.navLabel}
+                                  <i
+                                    class={ROUTE_ICON_MAP[route.path] || 'ph-duotone ph-compass'}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{route.navLabel}</span>
                                 </a>
                               </div>
                             </article>
@@ -1343,7 +1613,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/characters'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{a().charactersKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-paw-print" aria-hidden="true" />
+                      <span>{a().charactersKicker}</span>
+                    </span>
                     <h1>{a().charactersHeading}</h1>
                     <p class="cr-lead">{a().charactersLead}</p>
 
@@ -1391,7 +1664,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/locations'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{a().locationsKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-map-trifold" aria-hidden="true" />
+                      <span>{a().locationsKicker}</span>
+                    </span>
                     <h1>{a().locationsHeading}</h1>
                     <p class="cr-lead">{a().locationsLead}</p>
 
@@ -1436,7 +1712,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/timeline'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().timelineKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-calendar-dots" aria-hidden="true" />
+                      <span>{enc().timelineKicker}</span>
+                    </span>
                     <h1>{enc().timelineHeading}</h1>
                     <p class="cr-lead">{enc().timelineLead}</p>
 
@@ -1481,12 +1760,14 @@ export function App(props: AppProps) {
                                 <p>{entry.summary}</p>
                                 <Show when={entry.pebbleNote}>
                                   <p>
+                                    <i class="ph-duotone ph-paw-print" aria-hidden="true" />{' '}
                                     <strong>{enc().timelinePebbleLabel}</strong> {entry.pebbleNote}
                                   </p>
                                 </Show>
                                 <div class="cr-btn-row">
                                   <a href={entry.chapterUrl} class="cr-btn cr-btn-primary">
-                                    {enc().timelineReadChapterBtn}
+                                    <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                                    <span>{enc().timelineReadChapterBtn}</span>
                                   </a>
                                 </div>
                               </div>
@@ -1515,7 +1796,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/field-guide'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().fieldGuideKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-tree-evergreen" aria-hidden="true" />
+                      <span>{enc().fieldGuideKicker}</span>
+                    </span>
                     <h1>{enc().fieldGuideHeading}</h1>
                     <p class="cr-lead">{enc().fieldGuideLead}</p>
 
@@ -1531,7 +1815,10 @@ export function App(props: AppProps) {
                           {(tree) => (
                             <article id={tree.id} class="cr-card">
                               <div class="cr-card-body">
-                                <span class="cr-kicker">{tree.badge}</span>
+                                <span class="cr-kicker">
+                                  <i class="ph-duotone ph-tree-evergreen" aria-hidden="true" />
+                                  <span>{tree.badge}</span>
+                                </span>
                                 <h3>{tree.name}</h3>
                                 <p>
                                   <em>{tree.latinOrLocalName}</em>
@@ -1564,7 +1851,10 @@ export function App(props: AppProps) {
                           {(item) => (
                             <article id={item.id} class="cr-card">
                               <div class="cr-card-body">
-                                <span class="cr-kicker">{item.badge}</span>
+                                <span class="cr-kicker">
+                                  <i class="ph-duotone ph-leaf" aria-hidden="true" />
+                                  <span>{item.badge}</span>
+                                </span>
                                 <h3>{item.name}</h3>
                                 <p>
                                   <em>{item.latinOrLocalName}</em>
@@ -1590,7 +1880,10 @@ export function App(props: AppProps) {
                         'scroll-margin-top': '5.5rem'
                       }}
                     >
-                      <span class="cr-kicker">{enc().fieldGuideWoodratKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-paw-print" aria-hidden="true" />
+                        <span>{enc().fieldGuideWoodratKicker}</span>
+                      </span>
                       <h2>{enc().fieldGuideWoodratHeading}</h2>
                       <p class="cr-lead">{enc().fieldGuideWoodratLead}</p>
 
@@ -1610,7 +1903,10 @@ export function App(props: AppProps) {
                           {(fact) => (
                             <article class="cr-card">
                               <div class="cr-card-body">
-                                <h3>{fact.title}</h3>
+                                <h3>
+                                  <i class="ph-duotone ph-paw-print" aria-hidden="true" />{' '}
+                                  {fact.title}
+                                </h3>
                                 <p style={{ 'margin-bottom': '0' }}>{fact.detail}</p>
                               </div>
                             </article>
@@ -1628,7 +1924,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/crafts'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().craftsKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-hammer" aria-hidden="true" />
+                      <span>{enc().craftsKicker}</span>
+                    </span>
                     <h1>{enc().craftsHeading}</h1>
                     <p class="cr-lead">{enc().craftsLead}</p>
 
@@ -1648,7 +1947,8 @@ export function App(props: AppProps) {
                                 </p>
                                 <div class="cr-btn-row">
                                   <a href={craft.chapterUrl} class="cr-btn cr-btn-primary">
-                                    {enc().craftsReadBtn}
+                                    <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                                    <span>{enc().craftsReadBtn}</span>
                                   </a>
                                 </div>
                               </div>
@@ -1677,7 +1977,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/about/gear'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().gearKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-backpack" aria-hidden="true" />
+                      <span>{enc().gearKicker}</span>
+                    </span>
                     <h1>{enc().gearHeading}</h1>
                     <p class="cr-lead">{enc().gearLead}</p>
 
@@ -1720,7 +2023,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/triplets'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{t().tripletsPageKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-users-three" aria-hidden="true" />
+                      <span>{t().tripletsPageKicker}</span>
+                    </span>
                     <h1>{t().tripletsPageHeading}</h1>
                     <p class="cr-lead">{t().tripletsPageLead}</p>
 
@@ -1779,7 +2085,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/shelters'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{t().sheltersPageKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-campfire" aria-hidden="true" />
+                      <span>{t().sheltersPageKicker}</span>
+                    </span>
                     <h1>{t().sheltersPageHeading}</h1>
                     <p class="cr-lead">{t().sheltersPageLead}</p>
                     {renderShelterExplorer()}
@@ -1794,15 +2103,20 @@ export function App(props: AppProps) {
                 <section class="cr-section">
                   <div class="cr-main-inner">
                     <div id="june-footholds" style={{ 'scroll-margin-top': '5.5rem' }}>
-                      <span class="cr-kicker">{t().crossroadsPageKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-signpost" aria-hidden="true" />
+                        <span>{t().crossroadsPageKicker}</span>
+                      </span>
                       <h1>{t().crossroadsPageHeading}</h1>
                       <p class="cr-lead">{t().crossroadsPageLead}</p>
                       <div class="cr-btn-row" style={{ 'margin-block': '1.25rem 2rem' }}>
                         <a href={`${BOOK_BASE}/e001/c002/p001`} class="cr-btn cr-btn-primary">
-                          {t().crossroadsDecisionBtn}
+                          <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                          <span>{t().crossroadsDecisionBtn}</span>
                         </a>
                         <a href="/crossroads/builder" class="cr-btn">
-                          {enc().sidebarNavBuilder}
+                          <i class="ph-duotone ph-git-fork" aria-hidden="true" />
+                          <span>{enc().sidebarNavBuilder}</span>
                         </a>
                       </div>
                       {renderCrossroadsGrid()}
@@ -1817,12 +2131,16 @@ export function App(props: AppProps) {
                         'scroll-margin-top': '5.5rem'
                       }}
                     >
-                      <span class="cr-kicker">{t().augustCrossroadsKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-hammer" aria-hidden="true" />
+                        <span>{t().augustCrossroadsKicker}</span>
+                      </span>
                       <h2>{t().augustCrossroadsHeading}</h2>
                       <p class="cr-lead">{t().augustCrossroadsLead}</p>
                       <div style={{ 'margin-block': '1.25rem 2rem' }}>
                         <a href={`${BOOK_BASE}/e001/c006/p001`} class="cr-btn cr-btn-primary">
-                          {t().augustDecisionBtn}
+                          <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                          <span>{t().augustDecisionBtn}</span>
                         </a>
                       </div>
                       {renderAugustCraftsGrid()}
@@ -1837,15 +2155,20 @@ export function App(props: AppProps) {
                         'scroll-margin-top': '5.5rem'
                       }}
                     >
-                      <span class="cr-kicker">{a().autumnCrossroadsKicker}</span>
+                      <span class="cr-kicker">
+                        <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                        <span>{a().autumnCrossroadsKicker}</span>
+                      </span>
                       <h2>{a().autumnCrossroadsHeading}</h2>
                       <p class="cr-lead">{a().autumnCrossroadsLead}</p>
                       <div class="cr-btn-row" style={{ 'margin-block': '1.25rem 2rem' }}>
                         <a href={`${BOOK_BASE}/e002/c002/p001`} class="cr-btn cr-btn-primary">
-                          {a().autumnDecisionBtn}
+                          <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                          <span>{a().autumnDecisionBtn}</span>
                         </a>
                         <a href="/crossroads/builder" class="cr-btn">
-                          {enc().sidebarNavBuilder}
+                          <i class="ph-duotone ph-git-fork" aria-hidden="true" />
+                          <span>{enc().sidebarNavBuilder}</span>
                         </a>
                       </div>
                       {renderAutumnCraftsGrid()}
@@ -1860,7 +2183,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/crossroads/builder'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().builderKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-git-fork" aria-hidden="true" />
+                      <span>{enc().builderKicker}</span>
+                    </span>
                     <h1>{enc().builderHeading}</h1>
                     <p class="cr-lead">{enc().builderLead}</p>
 
@@ -1991,8 +2317,11 @@ export function App(props: AppProps) {
                       <div class="cr-grid-2" style={{ 'align-items': 'center' }}>
                         <div>
                           <span class="cr-kicker">
-                            {enc().builderResultKickerPrefix}
-                            {activeCombinationNumber()} {enc().builderResultOf27}
+                            <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                            <span>
+                              {enc().builderResultKickerPrefix}
+                              {activeCombinationNumber()} {enc().builderResultOf27}
+                            </span>
                           </span>
                           <h2>{enc().builderResultHeading}</h2>
                           <p>
@@ -2008,6 +2337,7 @@ export function App(props: AppProps) {
                             {selectedOctoberCraft().title} — {selectedOctoberCraft().preservedStores}
                           </p>
                           <p>
+                            <i class="ph-duotone ph-paw-print" aria-hidden="true" />{' '}
                             <strong>{enc().builderPebblePerchLabel}</strong>{' '}
                             {enc().builderPebblePerchNotes[builderFootholdIdx()]}
                           </p>
@@ -2016,10 +2346,12 @@ export function App(props: AppProps) {
                               href={selectedFoothold().bookRouteUrl}
                               class="cr-btn cr-btn-primary"
                             >
-                              {enc().builderStartEp1Btn}
+                              <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                              <span>{enc().builderStartEp1Btn}</span>
                             </a>
                             <a href={selectedOctoberCraft().bookRouteUrl} class="cr-btn">
-                              {enc().builderStartEp2Btn}
+                              <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                              <span>{enc().builderStartEp2Btn}</span>
                             </a>
                           </div>
                         </div>
@@ -2048,7 +2380,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/sky-and-seasons'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{t().skyPageKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-cloud-rain" aria-hidden="true" />
+                      <span>{t().skyPageKicker}</span>
+                    </span>
                     <h1>{t().skyPageHeading}</h1>
                     <p class="cr-lead">{t().skyPageLead}</p>
 
@@ -2065,7 +2400,10 @@ export function App(props: AppProps) {
                     <div class="cr-grid-3">
                       <article id="sky-rain" class="cr-card" style={{ 'scroll-margin-top': '5.5rem' }}>
                         <div class="cr-card-body">
-                          <span class="cr-kicker">{t().skyCard1Kicker}</span>
+                          <span class="cr-kicker">
+                            <i class="ph-duotone ph-cloud-rain" aria-hidden="true" />
+                            <span>{t().skyCard1Kicker}</span>
+                          </span>
                           <h2>{t().skyCard1Title}</h2>
                           <p>{t().skyCard1Body}</p>
                         </div>
@@ -2073,7 +2411,10 @@ export function App(props: AppProps) {
 
                       <article id="sky-snow" class="cr-card" style={{ 'scroll-margin-top': '5.5rem' }}>
                         <div class="cr-card-body">
-                          <span class="cr-kicker">{t().skyCard2Kicker}</span>
+                          <span class="cr-kicker">
+                            <i class="ph-duotone ph-snowflake" aria-hidden="true" />
+                            <span>{t().skyCard2Kicker}</span>
+                          </span>
                           <h2>{t().skyCard2Title}</h2>
                           <p>{t().skyCard2Body}</p>
                         </div>
@@ -2081,7 +2422,10 @@ export function App(props: AppProps) {
 
                       <article id="sky-stars" class="cr-card" style={{ 'scroll-margin-top': '5.5rem' }}>
                         <div class="cr-card-body">
-                          <span class="cr-kicker">{t().skyCard3Kicker}</span>
+                          <span class="cr-kicker">
+                            <i class="ph-duotone ph-moon" aria-hidden="true" />
+                            <span>{t().skyCard3Kicker}</span>
+                          </span>
                           <h2>{t().skyCard3Title}</h2>
                           <p>{t().skyCard3Body}</p>
                         </div>
@@ -2097,12 +2441,16 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/songbook'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{t().songbookPageKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-music-notes" aria-hidden="true" />
+                      <span>{t().songbookPageKicker}</span>
+                    </span>
                     <h1>{t().songbookPageHeading}</h1>
                     <p class="cr-lead">{t().songbookPageLead}</p>
                     <div class="cr-btn-row" style={{ 'margin-block': '0.5rem 1.75rem' }}>
                       <a href="/songbook/instruments" class="cr-btn">
-                        {enc().sidebarNavInstruments}
+                        <i class="ph-duotone ph-guitar" aria-hidden="true" />
+                        <span>{enc().sidebarNavInstruments}</span>
                       </a>
                     </div>
                     {renderSongbookDeck()}
@@ -2116,7 +2464,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/songbook/instruments'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().instrumentsKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-guitar" aria-hidden="true" />
+                      <span>{enc().instrumentsKicker}</span>
+                    </span>
                     <h1>{enc().instrumentsHeading}</h1>
                     <p class="cr-lead">{enc().instrumentsLead}</p>
 
@@ -2166,13 +2517,19 @@ export function App(props: AppProps) {
                       <div class="cr-grid-2" style={{ 'margin-block-start': '1rem' }}>
                         <article class="cr-card">
                           <div class="cr-card-body">
-                            <h3>{enc().acousticsRainTitle}</h3>
+                            <h3>
+                              <i class="ph-duotone ph-cloud-rain" aria-hidden="true" />{' '}
+                              {enc().acousticsRainTitle}
+                            </h3>
                             <p style={{ 'margin-bottom': '0' }}>{enc().acousticsRainBody}</p>
                           </div>
                         </article>
                         <article class="cr-card">
                           <div class="cr-card-body">
-                            <h3>{enc().acousticsSnowTitle}</h3>
+                            <h3>
+                              <i class="ph-duotone ph-snowflake" aria-hidden="true" />{' '}
+                              {enc().acousticsSnowTitle}
+                            </h3>
                             <p style={{ 'margin-bottom': '0' }}>{enc().acousticsSnowBody}</p>
                           </div>
                         </article>
@@ -2188,7 +2545,10 @@ export function App(props: AppProps) {
               <Show when={currentPath() === '/gallery'}>
                 <section class="cr-section">
                   <div class="cr-main-inner">
-                    <span class="cr-kicker">{enc().galleryKicker}</span>
+                    <span class="cr-kicker">
+                      <i class="ph-duotone ph-images" aria-hidden="true" />
+                      <span>{enc().galleryKicker}</span>
+                    </span>
                     <h1>{enc().galleryHeading}</h1>
                     <p class="cr-lead">{enc().galleryLead}</p>
 
@@ -2269,10 +2629,12 @@ export function App(props: AppProps) {
                                   class="cr-btn cr-btn-primary"
                                   onClick={() => openGalleryLightbox(plate)}
                                 >
-                                  {enc().galleryZoomBtn}
+                                  <i class="ph-bold ph-magnifying-glass-plus" aria-hidden="true" />
+                                  <span>{enc().galleryZoomBtn}</span>
                                 </button>
                                 <a href={plate.chapterUrl} class="cr-btn">
-                                  {enc().galleryReadChapterBtn}
+                                  <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                                  <span>{enc().galleryReadChapterBtn}</span>
                                 </a>
                               </div>
                             </div>
@@ -2311,14 +2673,16 @@ export function App(props: AppProps) {
                               <p>{active().caption}</p>
                               <div class="cr-btn-row">
                                 <a href={active().chapterUrl} class="cr-btn cr-btn-primary">
-                                  {enc().galleryReadChapterBtn}
+                                  <i class="ph-duotone ph-book-open-text" aria-hidden="true" />
+                                  <span>{enc().galleryReadChapterBtn}</span>
                                 </a>
                                 <button
                                   type="button"
                                   class="cr-btn"
                                   onClick={closeGalleryLightbox}
                                 >
-                                  {enc().galleryCloseModalBtn}
+                                  <i class="ph-bold ph-x" aria-hidden="true" />
+                                  <span>{enc().galleryCloseModalBtn}</span>
                                 </button>
                               </div>
                             </div>
@@ -2342,21 +2706,23 @@ export function App(props: AppProps) {
                   <ul class="cr-pill-list">
                     <li>
                       <a href={BOOK_BASE} class="cr-pill">
-                        {t().footerPillBook}
+                        <i class="ph-duotone ph-books" aria-hidden="true" /> {t().footerPillBook}
                       </a>
                     </li>
                     <li>
                       <a href={MUSIC_BASE} class="cr-pill">
+                        <i class="ph-duotone ph-headphones" aria-hidden="true" />{' '}
                         {t().footerPillMusic}
                       </a>
                     </li>
                     <li>
                       <a href={LORE_BASE} class="cr-pill">
-                        {t().footerPillLore}
+                        <i class="ph-duotone ph-compass" aria-hidden="true" /> {t().footerPillLore}
                       </a>
                     </li>
                     <li>
                       <a href={BACKSTAGE_BASE} class="cr-pill">
+                        <i class="ph-duotone ph-film-slate" aria-hidden="true" />{' '}
                         {t().footerPillBackstage}
                       </a>
                     </li>
