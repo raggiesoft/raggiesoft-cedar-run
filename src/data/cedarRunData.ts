@@ -268,15 +268,15 @@ export interface CrossroadsFoothold {
 export const CROSSROADS_FOOTHOLDS: CrossroadsFoothold[] = [
   {
     id: 'creek-bend-cedar-frame',
-    badge: 'Option 1 • Creek-Bottom Terrace',
+    badge: 'Option 1 • High Creek-Rim Terrace',
     title: 'The Creek-Bend Cedar Bench',
-    locationSummary: 'Twenty feet above three linked emerald pools of Cedar Run Creek',
+    locationSummary: 'Thirty-five feet up on solid granite bedrock above three emerald pools of Cedar Run',
     shelterStrategy:
-      'Use an eighty-foot wind-toppled western red cedar giant as a solid north back wall, splitting straight planks and roof shakes with Grandpa Owen’s froe for a raised timber cabin.',
+      'Passing up the low sandy cove beside the water so they never sleep in a flood chute, the triplets use an eighty-foot wind-toppled western red cedar giant on the upper shelf as a north back wall—splitting straight planks and roof shakes with Grandpa Owen’s froe.',
     forageAndWater:
-      'Woven red-osier willow funnel traps for pan-sized cutthroat trout, wild strawberries, thimbleberries, and boiled young nettle and fireweed greens.',
+      'Woven red-osier willow funnel traps for pan-sized cutthroat trout, wild strawberries, crimson thimbleberries, cattail-root ash-cakes, and boiled young nettle and fireweed greens.',
     rainExperience:
-      'Rainwater patters across hand-split red-cedar shakes overhead while mist curls off the deep green pools twenty paces below the porch.',
+      'Even during forty-hour July mountain deluges, rainwater pours cleanly off hand-split red-cedar shakes thirty-five feet above the roaring canyon gorge.',
     bookRouteUrl: `${BOOK_BASE}/paths/creek-bend-cedar-frame/e001/c003/p001`,
     imageUrl: `${CDN_BASE}/raggiesoft-books/images/scenes/cedar-run/paths/jun_2000_route1_creek_bend_splitting_cedar_shakes.jpg`,
     imageAlt:
@@ -351,8 +351,8 @@ No fence on the ridge, no dividing line`
   {
     trackNumber: '02',
     title: 'Rain on Split Cedar',
-    chapterTieIn: 'Sheltered Valley Rainstorms • All Three Footholds',
-    chapterUrl: `${BOOK_BASE}/e001/c001/p001`,
+    chapterTieIn: 'Episode 1, Chapter 5 • When the Sky Opened Over the Kettle Range',
+    chapterUrl: `${BOOK_BASE}/e001/c005/p001`,
     tempoAndFeel: 'Mellow 1975 Acoustic Fingerpicking & Rain-Hush Harmony',
     instruments:
       'Open-G Sitka spruce dreadnought guitar, soft wooden porch percussion, close twin-sister alto/soprano & brother baritone vocal blend',
@@ -408,8 +408,8 @@ For three kids to raise the ridgepole while the evening turns to still`
   {
     trackNumber: '06',
     title: 'River of Stars Above the Pines',
-    chapterTieIn: 'Clear Midnight After Rain • Looking Up Together',
-    chapterUrl: `${BOOK_BASE}`,
+    chapterTieIn: 'Episode 1, Chapter 5 • Where the Sandbar Used to Be (Midnight Clearing)',
+    chapterUrl: `${BOOK_BASE}/e001/c005/p002`,
     tempoAndFeel: 'Sweeping 1975 Nocturne • Cascading Piano & 12-String Shimmer',
     instruments:
       'Cascading acoustic piano, 12-string guitar harmonics, sustained vocal harmonies echoing into quiet forest night',
