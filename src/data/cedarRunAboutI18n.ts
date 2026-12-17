@@ -1,36 +1,17 @@
 /**
  * @license MIT
  * ============================================================================
- * src/data/cedarRunAboutI18n.ts — 9-Language `/about`, `/about/characters`,
+ * src/data/cedarRunAboutI18n.ts — `en-US` `/about`, `/about/characters`,
  * `/about/locations`, Interior Navigation Sidebar & Episode 2 Crossroads Data
  * Property: https://cedarrun.raggiesoft.com (raggiesoft-cedar-run)
  * ============================================================================
- * PLAIN-ENGLISH OVERVIEW (100-LEVEL MULTILINGUAL WORLDBUILDING GUIDE):
+ * PLAIN-ENGLISH OVERVIEW (100-LEVEL WORLDBUILDING GUIDE):
  *   Why does this separate TypeScript module exist?
- *     Keeping our new interior encyclopedia sections (`/about`, `/about/characters`,
- *     `/about/locations`), the sticky two-column Interior Page Navigation Sidebar,
- *     and Episode 2's Autumn Winterization Crossroads (`27` total homestead
- *     combinations) in their own dedicated, strongly typed module keeps each
- *     source file readable and well-organized while guaranteeing 100% compile-time
- *     coverage across all 9 languages of the RaggieSoft Consumer Network:
- *       1. `en-us`       — English (United States)
- *       2. `x-valdauran` — Valdauràn (6-rule Alpine Romance conlang, grave accents only!)
- *       3. `fr-ca`       — Français (Canada)
- *       4. `en-gb`       — English (United Kingdom)
- *       5. `en-ca`       — English (Canada)
- *       6. `de`          — Deutsch
- *       7. `fr`          — Français (Europe)
- *       8. `cs`          — Čeština
- *       9. `la`          — Latina (Romana — Classical Roman Latin)
- *
- *   Consumer-Friendly Language & Valdauràn Orthography Rules:
- *     - Every string on screen is written warmly for everyday readers and music
- *       listeners—zero technical web or operating-system jargon.
- *     - Every `RouteMeta` entry enforces `<= 60` characters for `seoTitle` and
- *       `<= 155` characters for `seoDescription` (checked automatically by
- *       `scripts/prerender.mjs`).
- *     - Every `x-valdauran` string uses grave accents (`à, è, ì, ò, ù`)
- *       exclusively—never acute accents (`á, é, í, ó, ú`).
+ *     Keeps interior encyclopedia sections (`/about`, `/about/characters`,
+ *     `/about/locations`), the sticky Interior Page Navigation Sidebar, and
+ *     Episode 2's Autumn Winterization Crossroads (`27` homestead combinations)
+ *     in a dedicated, strongly typed `en-US` module with consumer-friendly
+ *     language and `<= 60` / `<= 155` character SEO metadata limits.
  * ============================================================================
  */
 

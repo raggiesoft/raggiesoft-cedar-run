@@ -1,35 +1,14 @@
 /**
  * @license MIT
  * ============================================================================
- * src/data/cedarRunI18nTypes.ts — 9-Language Schema, English Variants & Valdauràn
+ * src/data/cedarRunI18nTypes.ts — `en-US` Content Schema & World Guide Copy
  * Property: https://cedarrun.raggiesoft.com (raggiesoft-cedar-run)
  * ============================================================================
- * PLAIN-ENGLISH OVERVIEW (100-LEVEL MULTILINGUAL ARCHITECTURE GUIDE):
+ * PLAIN-ENGLISH OVERVIEW (100-LEVEL ARCHITECTURE GUIDE):
  *   What is this file?
- *     This module defines the TypeScript data blueprint (`CedarRunLocalePack`)
- *     for localizing 100% of the Cedar Run Wilderness World Guide across all
- *     nine languages of the RaggieSoft Consumer & Creative Network:
- *       1. `en-us`       — English (United States) [Default canonical root]
- *       2. `x-valdauran` — Valdauràn (6-rule Alpine Romance conlang, grave accents only)
- *       3. `fr-ca`       — Français (Canada)
- *       4. `en-gb`       — English (United Kingdom)
- *       5. `en-ca`       — English (Canada)
- *       6. `de`          — Deutsch
- *       7. `fr`          — Français (Europe)
- *       8. `cs`          — Čeština
- *       9. `la`          — Latina (Romana — Classical Roman Latin)
- *
- *   How Slug-Free `.raggiesoft.com` Language Synchronization Works:
- *     - Public URLs NEVER carry `/en-us/` or `/fr-ca/` prefixes (`/shelters` is
- *       always `/shelters` in every language!).
- *     - Instead, the visitor's chosen language is stored in the shared first-party
- *       cookie `rs_valdaura_locale` on `Domain=.raggiesoft.com`.
- *     - On initial request, Nginx maps `rs_valdaura_locale` (or `?lang=<code>`)
- *       straight to pre-rendered `dist/_locales/<code>/...` HTML in microseconds.
- *     - Once hydrated in the browser, SolidJS listens for `rs:locale-change`
- *       events fired by the shared RaggieSoft Network Bar flag selector and
- *       swaps every heading, tab, card, button, and caption instantaneously
- *       with zero page reload!
+ *     Defines the strongly typed TypeScript content blueprint (`CedarRunLocalePack`)
+ *     and canonical `en-US` copy for the Cedar Run Wilderness World Guide on
+ *     `cedarrun.raggiesoft.com`, keeping all public URLs clean and slug-free.
  * ============================================================================
  */
 
