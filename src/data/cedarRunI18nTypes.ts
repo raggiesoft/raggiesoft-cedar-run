@@ -339,7 +339,7 @@ export const EN_US_PACK: CedarRunLocalePack = {
     'We couldn’t find that page along Cedar Run Creek. Head back to the main camp clearing or jump straight into Episode 1 of the interactive novel.',
   notFoundBtnHome: 'Return to Forest Camp',
   notFoundBtnBook: 'Read Cedar Run on Book Reader',
-  notFoundBtnMusic: 'Open The Listening Room',
+  notFoundBtnMusic: 'Open RaggieSoft Engine Room',
 
   shelterTablistAria: 'Shelter building progression stages',
   shelterMaterialsHeading: 'Gathered & Hand-Worked Materials',
@@ -360,7 +360,7 @@ export const EN_US_PACK: CedarRunLocalePack = {
   songFeelLabel: 'Musical Feel:',
   songArrangementLabel: 'Arrangement:',
   songReadChapterBtn: 'Read Matching Chapter →',
-  songListeningRoomBtn: 'Visit The Listening Room →',
+  songListeningRoomBtn: 'Visit RaggieSoft Engine Room →',
   songLyricHeading: 'Campfire Lyric Notebook',
 
   homeHeroKicker: '🌲 RaggieSoft Story Crossroads • Colville National Forest, Summer 2000',
@@ -369,7 +369,7 @@ export const EN_US_PACK: CedarRunLocalePack = {
     'All their lives, eighteen-year-old triplets Luke, Tessa, and Sadie Bridger loved doing everything together—and all their lives, their parents yelled at them to spread their wings and go separate ways. Thrown out on their eighteenth birthday for refusing to separate, they step through the back barbed-wire fence into a million volcano-free acres of Northeast Washington forest with three canvas packs, a dome tent, Grandpa Owen’s tool roll, and his 1974 acoustic guitar.',
   homeHeroCtaRead: 'Start Reading Episode 1 →',
   homeHeroCtaCrossroads: 'Explore Both 3-Way Crossroads',
-  homeHeroCtaMusic: 'Visit The Listening Room',
+  homeHeroCtaMusic: 'Visit RaggieSoft Engine Room',
   homeHeroCoverAlt:
     'Cedar Run widescreen cover showing eighteen-year-old triplets Tessa, Luke, and Sadie Bridger sitting on a mossy cedar log over a clear mountain creek with their blue-and-white tent and campfire behind them, stamped with the three-way RaggieSoft Story Crossroads seal.',
   homeHeroCaption:
@@ -783,7 +783,7 @@ Shining real above the cedars in the deepest night we've seen`
   footerCreditText:
     'Written, produced, and published by Michael P. Ragsdale across RaggieSoft Story Crossroads, Ocean View Archives, and Engine Room Records.',
   footerPillBook: '📚 Read on Book Reader',
-  footerPillMusic: '🎧 Stream in The Listening Room',
+  footerPillMusic: '🎧 Stream in RaggieSoft Engine Room',
   footerPillLore: '🧭 Universal Lore Archive',
   footerPillBackstage: '🎬 RaggieSoft Backstage',
   footerLicenseLabel: 'Open Licensing:',
